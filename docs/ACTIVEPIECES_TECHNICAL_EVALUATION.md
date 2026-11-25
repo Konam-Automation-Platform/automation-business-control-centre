@@ -28,7 +28,7 @@ The documentary review does not establish production readiness. Runtime tests, i
 | Retry/recovery | Documented durable execution checkpoints and retry/replay behaviour | Promising | Test failures before/after side effects; prevent duplicate external actions with idempotency |
 | Monitoring | Run history, worker health and queue health documentation | Partial | Determine which metrics and operational APIs are available in CE; do not assume paid audit logs |
 | Secrets | Credentials encrypted with 256-bit keys; credentials are not exposed through a user-facing read API; sensitive values are masked in logs | Useful baseline | Verify encryption-key custody, rotation, tenant separation and redaction in our deployment |
-| Multi-tenancy | Projects exist; some project, role, worker-group and governance features are plan-dependent | Significant gap/risk | Do not assume CE gives secure customer isolation; prove isolation or use separate instances/runtimes |
+| Multi-tenancy and Projects | Current official documentation identifies Projects and multi-tenancy as paid-plan features; do not assume they are available in free CE | Critical CE limitation | Konam must not rely on native Projects as its CE tenant boundary. Assess a Konam-owned isolation layer and/or separate customer instances; validate exact plan and release before any design commitment |
 | Managed hosting | Self-hosting documented using Docker Compose, PostgreSQL and Redis | Technically feasible | Our team would own patching, availability, backups, monitoring, security and support |
 | Customer-hosted delivery | Self-hosted installation is documented | Technically feasible | Need a supported packaging, upgrade, backup and customer responsibility model |
 | Export/backup | Flows are versioned/exportable through documented mechanisms; database and environment secrets are stored separately | Partial | Test full restore including PostgreSQL, Redis queue state, files/object storage and encryption keys |
@@ -47,7 +47,7 @@ This is a minimum documented starting point, not a production sizing recommendat
 
 ## 4. Important technical risks
 
-1. **Tenant isolation:** Shared workers and projects must not be mistaken for a complete tenant security boundary. Self-hosted per-project rate limiting is disabled by default in the documented configuration. Worker groups are described as an Enterprise feature.
+1. **Tenant isolation:** Current official documentation lists Projects and multi-tenancy as paid-plan features, and worker groups as self-hosted Enterprise functionality. Do not assume free CE provides native Projects or a customer-isolation boundary. Even where paid Projects are available, they must not be treated as a complete substitute for Konam's own security architecture without testing. Self-hosted per-project rate limiting is disabled by default in the documented configuration.
 2. **Queue durability:** Redis persistence matters. A Redis data loss can leave queued work stranded.
 3. **Duplicate side effects:** Retry/replay can rerun a step whose external side effect completed just before a crash. Our own workflows must use idempotency keys, deduplication and safe retry policies.
 4. **Secrets and backups:** Backups must include the encryption key in a separate, tightly controlled recovery process. Losing it makes stored connections unusable.
@@ -64,6 +64,7 @@ Use Activepieces CE only as an execution adapter behind Konam's control plane:
 - The adapter maps engine identifiers and payloads to engine-neutral Konam identifiers.
 - Customer-facing code does not receive platform-wide Activepieces API keys.
 - Do not expose the Activepieces editor or allow customers to edit shared runtime flows.
+- Do not make paid Activepieces Projects or multi-tenancy a prerequisite for the CE architecture. Design the adapter to enforce tenant ownership and authorisation independently; evaluate separate runtime instances where the risk assessment requires stronger isolation.
 - Keep tenant, entitlement, credential-reference, approval and audit policies in Konam's control plane.
 - Before any live customer workload, demonstrate tenant isolation and decide whether managed tenants require separate instances/runtimes.
 
@@ -81,7 +82,7 @@ The following tests require a controlled Docker-capable environment and an exact
 8. Restart a worker during a long-running test; verify replay and duplicate-side-effect protection.
 9. Load-test concurrent runs and observe queue depth, latency, memory and CPU.
 10. Back up and restore PostgreSQL, Redis, files/object storage and encryption configuration; confirm credentials remain decryptable.
-11. Create two synthetic tenants; attempt cross-tenant access through every API, flow, log, connection and storage path.
+11. Create two synthetic tenants in the proposed Konam control-plane/adapter design; attempt cross-tenant access through every API, flow, log, connection and storage path. Do not assume CE Projects are available for this test; record whether isolation is enforced by Konam or by separate runtime instances.
 12. Test upgrade and rollback from one pinned release to the next.
 
 ## 7. Preliminary recommendation
@@ -106,5 +107,7 @@ P1-005 cannot be closed until runtime tests are executed and their results are r
 - Custom pieces: https://www.activepieces.com/docs/build-pieces/building-pieces/overview
 - Limits: https://www.activepieces.com/docs/install/reference/limits
 - Pricing/features: https://www.activepieces.com/pricing
+- Projects (explicitly identified as a paid feature): https://www.activepieces.com/docs/admin-guide/guides/structure-projects
+- Enterprise license activation and paid-feature list: https://www.activepieces.com/docs/install/configure-operate/enterprise-license
 
 **Limitations:** This is technical product research, not a penetration test, code audit, legal opinion, or production deployment approval.
