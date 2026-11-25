@@ -9,6 +9,15 @@ This repository is the primary governance and development-control workspace for 
 - Record risks, dependencies, approvals, evidence and readiness decisions.
 - Provide a traceable control point for work across the platform repositories.
 
+## Governance documents
+- [Business Master Register](docs/BUSINESS_MASTER_REGISTER.md)
+- [Technical Architecture Specification](docs/TECHNICAL_ARCHITECTURE.md)
+- [Project Governance](docs/PROJECT_GOVERNANCE.md)
+- [Development Governance and Delivery Standard](docs/DEVELOPMENT_GOVERNANCE.md)
+- [Architecture Decision Register](docs/ARCHITECTURE_DECISIONS.md)
+- [Risk and Decision Register](docs/RISK_AND_DECISION_REGISTER.md)
+- [Phase 1 Backlog Index](docs/PHASE_1_BACKLOG_INDEX.md)
+
 ## Operating boundaries
 GitHub is the development-control and version-management layer. It is not the production workflow execution engine.
 
@@ -17,19 +26,14 @@ The platform is planned as a proprietary control plane with a replaceable execut
 ## Phase 1
 Phase 1 covers governance, technical and licensing validation, architecture, automation and agent foundations, customer-platform data/security design, initial product specifications, market validation and a formal readiness review.
 
-Phase 1 does **not** authorise full portal implementation, production deployment, live customer onboarding, paid infrastructure, production database migrations, marketplace/payment processing or a commercial commitment to an unvalidated automation engine.
+Phase 1 does **not** authorise full portal implementation, production deployment, live customer onboarding, paid infrastructure, production database migrations, marketplace and payment processing, or a commercial commitment to an unvalidated automation engine.
 
 The 32 approved Phase 1 issues are identified P1-001 through P1-032. Their actual GitHub issue numbers are authoritative after import.
 
-## Governance and approvals
-- ChatGPT acts as Chief AI Architect, lead planner, implementation coordinator and independent reviewer.
-- Work is delivered in small, reviewable batches.
-- Explicit owner approval is required before main merges, production deployments, destructive actions, paid services/upgrades, material scope changes and hosted database migrations.
-- P1-032 is the mandatory Phase 1 exit gate. Phase 2 cannot begin without explicit owner approval.
-- No issue assignment implies authority to bypass an approval gate.
-
-## Backlog conventions
-Each issue records its internal P1 identifier, epic, priority, purpose, scope, exclusions, requirements, acceptance criteria, deliverables, dependencies and approval constraints. GitHub issue numbers and URLs are used for operational tracking.
+## Approval gates
+- Explicit owner approval is required before protected merges, production deployments, destructive actions, paid services/upgrades, material scope changes and hosted database migrations.
+- P1-032 is the mandatory Phase 1 exit gate requiring explicit owner approval before Phase 2.
+- Issue completion does not itself authorise Phase 2.
 
 ## Initial product priorities
 1. AI Business Enquiry Manager
@@ -38,10 +42,5 @@ Each issue records its internal P1 identifier, epic, priority, purpose, scope, e
 
 The initial target markets are Papua New Guinea and international markets. Delivery is hybrid: managed hosting and customer-hosted deployments. Target customers include businesses and other organisations.
 
-## Repository structure
-- `docs/PROJECT_GOVERNANCE.md` — governance, scope and operating rules.
-- `docs/ARCHITECTURE_DECISIONS.md` — architecture decision register.
-- GitHub Issues — execution backlog and evidence trail.
-
 ## Status
-Governance and Phase 1 backlog setup. No product implementation is authorised by this repository bootstrap.
+Phase 1 governance baseline and backlog established. Batch 1 governance and architecture deliverables are being completed. No production implementation or deployment is authorised by this repository bootstrap.
