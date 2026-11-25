@@ -45,3 +45,15 @@ At each batch review:
 5. Update the architecture decision register when a decision changes.
 
 This register is an initial planning artefact, not a legal opinion, security certification or proof that a risk has been eliminated.
+
+
+## Infrastructure assessment update — 2026-11-25
+
+P1-008 documentary findings are recorded in [Infrastructure Feasibility Assessment](INFRASTRUCTURE_FEASIBILITY_ASSESSMENT.md).
+
+- **R-007 remains Open:** free tiers are suitable for selected development/prototype components but not a complete continuously available managed automation platform. Persistent execution, durable data, backups, monitoring and support create cost triggers.
+- **R-008 remains Open:** customer-hosted delivery requires an outbound connector, clear customer/Konam responsibility boundaries, supported versions, upgrade procedures and explicit support expectations.
+- **D-004 remains unchanged:** Supabase is a candidate, not the final database/identity platform. Free-tier pausing and backup limits mean it must not be assumed production-suitable.
+- No provider, region, paid plan, RPO/RTO, production deployment or customer-hosted package has been approved.
+
+Reassess these risks after workload benchmarking, data-residency review and P1-024 backup/recovery design.
