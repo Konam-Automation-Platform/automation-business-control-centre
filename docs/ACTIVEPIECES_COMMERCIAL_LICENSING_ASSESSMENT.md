@@ -41,11 +41,15 @@ The repository identifies `packages/ee/` and `packages/server/api/src/app/ee` as
 
 The published Enterprise licence says production use requires agreement to the applicable Activepieces subscription terms or another governing agreement, and a valid Enterprise licence for the correct number of user seats. It also restricts copying, merging, publishing, distribution, sublicensing and sale of that Enterprise-licensed software absent the required licence.
 
+Current official feature documentation (reviewed 2026-11-25) explicitly lists Projects and multi-tenancy among paid-plan features. The Projects documentation separately states that Projects are a paid feature. Worker groups are self-hosted Enterprise-only; the current paid-feature list also includes SSO, roles, SCIM, audit logs, secret managers, piece management, releases/Git Sync, global connections, embedding, custom branding/domains and template management. This is a feature/plan distinction: do not assume that every paid feature is necessarily implemented only in the `ee/` directories, and verify the exact release and plan before relying on any feature.
+
 Implications:
 - Do not copy Enterprise code into Konam products.
 - Do not enable or depend on Enterprise-only features in a production deployment without a valid agreement.
+- Treat Projects and multi-tenancy as paid features under the current published plan documentation; do not build a CE-only commercial architecture around their availability.
 - Check the exact release's directory boundaries and licence files before each upgrade.
 - Do not infer that a feature is MIT merely because it is present in the public repository.
+- Do not assume CE includes Projects or native multi-tenancy; current official feature documentation lists both as paid-plan features.
 
 ### 2.3 Embedding and white-labelling
 
