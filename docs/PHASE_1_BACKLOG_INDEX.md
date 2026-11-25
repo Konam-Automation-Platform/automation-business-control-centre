@@ -73,5 +73,6 @@ The 21 project labels have been created and applied across all 32 Phase 1 issues
 - [Activepieces CE Technical Evaluation](ACTIVEPIECES_TECHNICAL_EVALUATION.md) — P1-005; documentary review complete, runtime tests outstanding.
 - [Activepieces Commercial Licensing Assessment](ACTIVEPIECES_COMMERCIAL_LICENSING_ASSESSMENT.md) — P1-006; preliminary assessment complete, written vendor clarification and legal review outstanding.
 - [Alternative Automation Engines Evaluation](ALTERNATIVE_AUTOMATION_ENGINES_EVALUATION.md) — P1-007; documentary comparison complete, no engine selected, comparative runtime testing outstanding.
+- [Infrastructure Feasibility Assessment](INFRASTRUCTURE_FEASIBILITY_ASSESSMENT.md) — P1-008; reference topologies and free-tier/cost-trigger assessment documented; provider, region and production design remain unselected.
 
 These reports are preliminary research artefacts. They do not authorise production use, paid services, customer onboarding or final engine selection.
