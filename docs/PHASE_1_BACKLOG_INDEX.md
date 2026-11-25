@@ -1,0 +1,70 @@
+# Phase 1 Backlog Index
+
+The 32 approved Phase 1 work items are tracked in GitHub Issues. Internal identifiers (P1-xxx) are stable references; GitHub issue numbers are operational references.
+
+## Epic 1 — Business Governance and Development Control
+- [P1-001 — Business Master Register](../issues/1)
+- [P1-002 — Technical Architecture Specification](../issues/2)
+- [P1-003 — Development Governance](../issues/3)
+- [P1-004 — Risk and Decision Register](../issues/4)
+
+## Epic 2 — Technology and Licensing Validation
+- [P1-005 — Activepieces Community Edition Evaluation](../issues/5)
+- [P1-006 — Commercial Licensing Review](../issues/6)
+- [P1-007 — Alternative Automation Engines Evaluation](../issues/7)
+- [P1-008 — Infrastructure Feasibility](../issues/8)
+
+## Epic 3 — Automation Engine Foundation
+- [P1-009 — Engine-Neutral Automation Interface](../issues/9)
+- [P1-010 — Workflow Template Standards](../issues/10)
+- [P1-011 — Trigger and Webhook Architecture](../issues/11)
+- [P1-012 — Execution Monitoring and Recovery](../issues/12)
+
+## Epic 4 — AI Agent Framework
+- [P1-013 — AI Agent Architecture](../issues/13)
+- [P1-014 — Tool and MCP Integration Framework](../issues/14)
+- [P1-015 — Agent Permissions and Human Approval](../issues/15)
+- [P1-016 — AI Model Provider Abstraction](../issues/16)
+
+## Epic 5 — Customer and Commercial Platform
+- [P1-017 — Tenant Data Model](../issues/17)
+- [P1-018 — Authentication and Authorisation](../issues/18)
+- [P1-019 — Product Catalogue](../issues/19)
+- [P1-020 — Subscription and Entitlement Model](../issues/20)
+
+## Epic 6 — Security and Reliability
+- [P1-021 — Tenant Isolation and Data Security](../issues/21)
+- [P1-022 — Secrets and Credential Management](../issues/22)
+- [P1-023 — Audit and Execution Records](../issues/23)
+- [P1-024 — Backup and Recovery Strategy](../issues/24)
+
+## Epic 7 — Initial Product Specifications
+- [P1-028 — Shared Product Framework](../issues/25)
+- [P1-025 — AI Business Enquiry Manager Specification](../issues/26)
+- [P1-026 — AI Business Administration Assistant Specification](../issues/27)
+- [P1-027 — AI Sales and Follow-up Assistant Specification](../issues/28)
+
+## Epic 8 — Market Validation and Phase 2 Readiness
+- [P1-029 — PNG Market Validation Plan](../issues/29)
+- [P1-030 — International Market Validation Plan](../issues/30)
+- [P1-031 — Commercial Pricing Experiments](../issues/31)
+- [P1-032 — Phase 1 Readiness Review](../issues/32)
+
+## Dependency and execution notes
+- P1-017 depends on P1-002 only.
+- P1-021 depends on P1-002 and P1-017.
+- P1-015 depends on P1-013 and P1-021.
+- P1-022 depends on P1-015 and P1-021.
+- Execute P1-028 before P1-025, P1-026 and P1-027.
+- P1-032 is the mandatory Phase 1 exit gate. Phase 2 requires explicit owner approval.
+
+## Recommended batches
+1. P1-001–P1-004
+2. P1-005–P1-008
+3. P1-009–P1-016
+4. P1-017–P1-024
+5. P1-028, then P1-025–P1-027
+6. P1-029–P1-032
+
+## Label and milestone setup
+The connected GitHub action set used for this import does not expose repository label or milestone creation/listing. Issue descriptions therefore include their epic, priority and type metadata, but the custom labels and Phase 1 milestone have not been created or applied. These can be added in GitHub repository Settings/Issues when the required management interface is available.
