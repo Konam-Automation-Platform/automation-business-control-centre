@@ -15,10 +15,14 @@
 ## 3. Core architecture principles
 1. GitHub is the development control plane, not the production workflow runtime.
 2. Separate the proprietary customer/business control plane from the replaceable workflow execution plane.
-3. Keep automation-engine and AI-model integrations behind replaceable adapters.
-4. Treat tenant isolation, secrets protection, auditability and least privilege as foundational requirements.
-5. Require human approval for high-risk agent actions.
-6. Prefer open-source and free-first components where practical; do not incur paid costs without explicit owner approval.
+3. Keep automation-engine, AI-model and external-tool integrations behind replaceable adapters.
+4. Apply an AI-first, workflow-second principle: use direct AI intelligence or authorised tools when sufficient; use reusable workflows when repeatability, triggers, deterministic steps, business rules, approvals or monitoring justify them.
+5. Use a model-agnostic Workflow Gateway to assess and route requests among direct AI handling, external tools, existing workflows or a justified proposal for a new workflow; enforce human approval where required.
+6. Treat tenant isolation, secrets protection, auditability and least privilege as foundational requirements.
+7. Require human approval for high-risk agent actions.
+8. Prefer open-source and free-first components where practical; do not incur paid costs without explicit owner approval.
+
+These principles guide future planning and specifications. They do not, by themselves, create new Phase 1 deliverables or authorise implementation. The approved backlog and each issue's acceptance criteria remain the scope authority.
 
 ## 4. Phase 1 scope
 Phase 1 includes governance, architecture, technical and licensing validation, engine evaluation, infrastructure feasibility, automation and agent framework design, tenant/data/security foundations, product specifications, market validation and Phase 2 readiness.
