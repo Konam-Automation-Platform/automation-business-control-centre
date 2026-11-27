@@ -19,7 +19,7 @@ Status labels describe the planning position; proposed choices are not implement
 | ADR-013 | Keep workflow definitions, engine adapters and product versions engine-neutral where practical. | Accepted planning decision |
 | ADR-014 | GitHub Issues is the primary development backlog and handover system. | Accepted planning decision |
 | ADR-015 | Validate PNG and international markets through staged research and experiments. | Accepted planning decision |
-| ADR-016 | Adopt an AI-first, workflow-second problem-solving architecture coordinated by a model-agnostic Workflow Gateway. | Accepted strategic direction |
+| ADR-016 | Adopt an AI-first, workflow-second problem-solving architecture coordinated by the Konam Capability Router. | Accepted strategic direction |
 
 ### ADR-016 — AI-first, workflow-second problem-solving
 
@@ -27,11 +27,11 @@ Status labels describe the planning position; proposed choices are not implement
 
 1. **AI Intelligence:** connected AI models may solve suitable requests dynamically through reasoning, conversation, document analysis, coding and authorised tool integrations, without requiring a predefined workflow.
 2. **Workflow Automation:** reusable workflows handle recurring or deterministic tasks where consistent steps, triggers, integrations, business rules, approvals, monitoring or repeatable execution provide clear value.
-3. **Workflow Gateway:** a model-agnostic routing and orchestration capability assesses each request and selects direct AI handling, external tools/integrations, an existing workflow, a proposed new workflow, or a combination. It also determines when human approval is required.
+3. **Konam Capability Router:** Konam's model-agnostic internal routing and orchestration capability assesses each request and selects direct AI handling, external tools/integrations, an existing workflow, a recommendation for a new workflow assessment, or a combination. It also determines when human approval is required. This internal capability is distinct from the separate customer-facing Workflow Gateway application.
 
-The Gateway should progressively assess: (a) can AI safely solve this directly; (b) are external tools or integrations needed; (c) is an existing approved workflow suitable; (d) is a new workflow justified by recurring value or operational requirements; and (e) does the proposed action require human approval. It must not create a workflow merely because a problem appears in a catalogue.
+The Konam Capability Router should progressively assess: (a) can AI safely solve this directly; (b) are external tools or integrations needed; (c) is an existing approved workflow suitable; (d) is a new workflow justified by recurring value or operational requirements; and (e) does the proposed action require human approval. It must not create a workflow merely because a problem appears in a catalogue.
 
-**Governance boundary:** AI models, tools and workflow engines remain replaceable providers behind controlled interfaces. The Gateway must respect tenant context, entitlements, permissions, data policies, audit requirements, rate/cost limits and human-approval rules. Model output is not itself authorisation to perform an action. Workflow execution remains subject to the existing engine-neutral and security principles.
+**Governance boundary:** AI models, tools and workflow engines remain replaceable providers behind controlled interfaces. The Konam Capability Router must respect tenant context, entitlements, permissions, data policies, audit requirements, rate/cost limits and human-approval rules. Model output is not itself authorisation to perform an action. Workflow execution remains subject to the existing engine-neutral and security principles.
 
 **Status and scope:** This is an accepted strategic architecture direction for future planning and specifications. It does not add a Phase 1 implementation deliverable, alter the approved 32-issue backlog, select a model/provider, approve a new workflow, or authorise implementation, spending, production use or scope expansion. Relevant existing specifications should reflect this principle when they are worked on within their already-approved scope.
 
