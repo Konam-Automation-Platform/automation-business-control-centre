@@ -208,7 +208,7 @@ The authoritative file-storage location and transfer mechanism remain open desig
 
 ## 11. Versioning and compatibility
 
-- Version the external Gateway API and the internal Gateway-to-Kონam contract independently where their compatibility needs differ.
+- Version the external Gateway API and the internal Gateway-to-Konam contract independently where their compatibility needs differ.
 - Use additive changes where possible; breaking changes require a new major API version or a documented migration window.
 - Publish machine-readable schemas and validate requests/responses in CI when implementation begins.
 - Maintain backward-compatibility tests between supported Gateway and Konam releases.
