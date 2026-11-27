@@ -80,6 +80,8 @@ The Gateway may combine AI reasoning, tools and workflows in one task. It must e
 
 The Gateway is model-agnostic and must not be hard-wired to a single model vendor or workflow engine. Detailed contracts, policy evaluation, capability discovery, routing and audit requirements are to be specified within existing Phase 1 issue scopes; this paragraph does not authorise implementation or create new backlog scope.
 
+**Cross-repository terminology:** the customer-facing Workflow Gateway application is maintained separately in [Konam-Automation-Platform/workflow-gateway](https://github.com/Konam-Automation-Platform/workflow-gateway). Within this Konam control-plane architecture, the internal request-assessment and capability-routing responsibility is referred to as the **Konam Capability Router** (a logical name, not a commitment to a separate service). The application submits requests to Konam and presents results; Konam remains authoritative for routing, identity, tenant policy, capability registries, execution, approvals and platform audit. See [Cross-Repository Integration Architecture Specification](CROSS_REPOSITORY_INTEGRATION_SPECIFICATION.md) for the proposed contract.
+
 ### 3.6 Data layer
 PostgreSQL is the initial relational data foundation candidate. Supabase is a candidate platform for database/authentication capabilities, subject to evaluation.
 
