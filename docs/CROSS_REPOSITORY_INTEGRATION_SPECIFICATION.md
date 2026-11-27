@@ -1,6 +1,6 @@
 # Cross-Repository Integration Architecture Specification
 
- > **Status:** Owner-confirmed integration defaults; proposed architecture baseline. Documentation only. This specification does not authorise application implementation, public API exposure, infrastructure provisioning, paid services, production credentials, database migrations or deployment.
+> **Status:** Owner-confirmed integration defaults; proposed architecture baseline. Documentation only. This specification does not authorise application implementation, public API exposure, infrastructure provisioning, paid services, production credentials, database migrations or deployment.
 >
 > **Repositories:** [Konam Automation Platform](https://github.com/Konam-Automation-Platform/automation-business-control-centre) and [Workflow Gateway](https://github.com/Konam-Automation-Platform/workflow-gateway).
 
