@@ -127,7 +127,7 @@ The exact split between central control plane and customer-hosted components rem
 2. **Identity interface:** user, organisation membership, role and service identity checks.
 3. **Product interface:** product configuration, version and entitlement checks.
 4. **Execution adapter:** engine-neutral workflow lifecycle, trigger registration, dispatch, status, cancellation and logs.
-5. **Workflow Gateway interface:** request assessment, route selection, capability discovery, policy checks, approval hand-off and route/audit correlation.
+5. **Konam Capability Router interface:** request assessment, route selection, capability discovery, policy checks, approval hand-off and route/audit correlation.
 6. **Agent/tool interface:** typed, scoped tool invocation with tenant context and audit.
 7. **Model adapter:** provider-neutral request/response, capability metadata, policy and cost controls.
 8. **Events/webhooks:** authenticated, idempotent and tenant-routed event delivery.
@@ -159,7 +159,7 @@ Activepieces capability review and commercial licensing review are separate mand
 - Secrets management and credential delegation across execution engines.
 - Model privacy, cost, latency, provider-specific capability differences and reliable capability/routing evaluation.
 - Avoiding over-automation: deciding when direct AI/tool handling is preferable to building and maintaining a workflow.
-- Safe Gateway fallback, routing transparency, and consistent policy enforcement across AI, tools and workflows.
+- Safe routing fallback, routing transparency, and consistent policy enforcement across AI, tools and workflows.
 - Cost and reliability of persistent workers, queues, storage, backups and observability.
 - Data residency, privacy and sector-specific obligations in target markets.
 
