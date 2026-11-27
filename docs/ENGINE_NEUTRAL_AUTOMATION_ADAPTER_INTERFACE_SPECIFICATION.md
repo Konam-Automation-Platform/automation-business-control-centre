@@ -387,6 +387,7 @@ P1-005, P1-006 and P1-007 evidence must be considered before an engine prototype
 | P1-009 acceptance criterion | Specification section |
 |---|---|
 | Interface specification and sequence diagrams exist | Sections 3, 5, 8 |
+| Machine-readable adapter payload schemas exist | Section 5.3 and companion JSON Schema bundle |
 | Engine-specific concepts do not leak into core product APIs | Sections 3–5, 13, 14 |
 | Asynchronous execution and correlation IDs are defined | Sections 4, 8 |
 | Errors and retries are normalised | Sections 9, 10 |
