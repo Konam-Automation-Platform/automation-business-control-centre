@@ -94,7 +94,7 @@ External trigger events must be authenticated and mapped to a tenant and approve
 A dispatch request includes:
 
 - platform-generated `executionId` and `attemptNumber`;
-- stable `Idempotency-Key` request header for that attempt;
+- stable `idempotencyKey` field for that attempt;
 - tenant and workflow/version references;
 - validated input payload conforming to the workflow input schema;
 - correlation and causation references;
