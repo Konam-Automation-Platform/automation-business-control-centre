@@ -94,7 +94,7 @@ External trigger events must be authenticated and mapped to a tenant and approve
 A dispatch request includes:
 
 - platform-generated `executionId` and `attemptNumber`;
-- stable `idempotencyKey` for that attempt;
+- stable `Idempotency-Key` request header for that attempt;
 - tenant and workflow/version references;
 - validated input payload conforming to the workflow input schema;
 - correlation and causation references;
@@ -128,6 +128,7 @@ Acceptance does not mean execution succeeded. Konam records the acknowledgement,
 | `FAILED` | Execution ended unsuccessfully |
 | `CANCELLED` | Runtime confirms cancellation |
 | `TIMED_OUT` | Platform deadline or execution timeout was reached |
+| `UNKNOWN` | Adapter returned an unrecognised runtime state; treat as non-terminal diagnostic until reconciled |
 
 The adapter maps engine statuses to these states. Unknown engine statuses map to a safe `UNKNOWN` diagnostic condition and raise an adapter compatibility signal; they must not be guessed as success.
 
