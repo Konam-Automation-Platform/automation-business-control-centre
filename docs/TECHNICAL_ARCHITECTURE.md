@@ -61,6 +61,8 @@ Runs workflows, triggers, schedules, retries and integrations. Activepieces Comm
 
 The execution plane must be replaceable through an adapter contract. Engine-specific IDs and payloads should be mapped at the adapter boundary. The execution plane is not the platform's problem-solving brain: it runs approved reusable processes selected or invoked through the Konam Capability Router.
 
+The Phase 1 engine-neutral contract is specified in [Engine-Neutral Automation Adapter Interface](ENGINE_ADAPTER_INTERFACE_SPECIFICATION.md), with a [reference OpenAPI binding](../schemas/engine-adapter/v1/engine-adapter.openapi.yaml) and [adapter conformance test specification](ENGINE_ADAPTER_CONFORMANCE_TEST_SPECIFICATION.md). These are planning contracts only; they do not select an engine or authorise an adapter implementation.
+
 ### 3.4 Intelligence and agent services
 Provide bounded AI reasoning, classification, drafting and tool orchestration. Python and TypeScript are candidate implementation languages. Agent reasoning should hand off deterministic and repeatable tasks to workflows where appropriate.
 

@@ -1,0 +1,569 @@
+openapi: 3.1.0
+info:
+  title: Konam Engine Adapter Contract
+  version: 1.0.0
+  description: >-
+    Reference HTTP binding for the engine-neutral adapter contract defined in
+    docs/ENGINE_ADAPTER_INTERFACE_SPECIFICATION.md. This is a planning schema,
+    not a deployed API or a requirement that adapters be separate network services.
+servers:
+  - url: https://adapter.invalid
+    description: Placeholder only; no endpoint is deployed.
+security:
+  - adapterServiceBearer: []
+tags:
+  - name: Capabilities
+  - name: Workflows
+  - name: Triggers
+  - name: Executions
+  - name: Health
+paths:
+  /adapter/v1/capabilities:
+    get:
+      tags: [Capabilities]
+      operationId: getCapabilities
+      summary: Negotiate supported contract features
+      responses:
+        '200':
+          description: Capability declaration
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CapabilityReport'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /adapter/v1/workflows:
+    post:
+      tags: [Workflows]
+      operationId: createWorkflow
+      summary: Create or bind a Konam workflow reference
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkflowBindingRequest'
+      responses:
+        '201':
+          description: Workflow binding created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkflowBinding'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /adapter/v1/workflows/{workflowRef}/versions:
+    post:
+      tags: [Workflows]
+      operationId: createVersion
+      parameters:
+        - $ref: '#/components/parameters/WorkflowRef'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkflowVersionRequest'
+      responses:
+        '201':
+          description: Immutable version materialised
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkflowVersion'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /adapter/v1/workflows/{workflowRef}/versions/{versionRef}/validate:
+    post:
+      tags: [Workflows]
+      operationId: validateVersion
+      parameters:
+        - $ref: '#/components/parameters/WorkflowRef'
+        - $ref: '#/components/parameters/VersionRef'
+      responses:
+        '200':
+          description: Normalised validation findings
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationResult'
+  /adapter/v1/workflows/{workflowRef}/versions/{versionRef}/publish:
+    post:
+      tags: [Workflows]
+      operationId: publishVersion
+      parameters:
+        - $ref: '#/components/parameters/WorkflowRef'
+        - $ref: '#/components/parameters/VersionRef'
+      responses:
+        '200':
+          description: Published state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkflowLifecycleResult'
+  /adapter/v1/workflows/{workflowRef}/versions/{versionRef}/activate:
+    post:
+      tags: [Workflows]
+      operationId: activateVersion
+      parameters:
+        - $ref: '#/components/parameters/WorkflowRef'
+        - $ref: '#/components/parameters/VersionRef'
+      responses:
+        '200':
+          description: Active state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkflowLifecycleResult'
+  /adapter/v1/workflows/{workflowRef}/versions/{versionRef}/deactivate:
+    post:
+      tags: [Workflows]
+      operationId: deactivateVersion
+      parameters:
+        - $ref: '#/components/parameters/WorkflowRef'
+        - $ref: '#/components/parameters/VersionRef'
+      responses:
+        '200':
+          description: Inactive state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkflowLifecycleResult'
+  /adapter/v1/triggers:
+    post:
+      tags: [Triggers]
+      operationId: registerTrigger
+      summary: Register an approved trigger binding
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TriggerRequest'
+      responses:
+        '201':
+          description: Trigger registered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TriggerBinding'
+  /adapter/v1/triggers/{triggerRef}:
+    patch:
+      tags: [Triggers]
+      operationId: updateTrigger
+      parameters:
+        - name: triggerRef
+          in: path
+          required: true
+          schema: { type: string, minLength: 1 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TriggerUpdate'
+      responses:
+        '200':
+          description: Trigger updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TriggerBinding'
+    delete:
+      tags: [Triggers]
+      operationId: removeTrigger
+      parameters:
+        - name: triggerRef
+          in: path
+          required: true
+          schema: { type: string, minLength: 1 }
+      responses:
+        '204':
+          description: Trigger removed
+  /adapter/v1/executions:
+    post:
+      tags: [Executions]
+      operationId: dispatchExecution
+      summary: Dispatch an authorised execution attempt
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExecutionDispatchRequest'
+      responses:
+        '202':
+          description: Accepted or previously accepted attempt
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExecutionAcknowledgement'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /adapter/v1/executions/{executionId}:
+    get:
+      tags: [Executions]
+      operationId: getExecution
+      parameters:
+        - $ref: '#/components/parameters/ExecutionId'
+      responses:
+        '200':
+          description: Normalised execution state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExecutionStatus'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /adapter/v1/executions/{executionId}/cancel:
+    post:
+      tags: [Executions]
+      operationId: cancelExecution
+      parameters:
+        - $ref: '#/components/parameters/ExecutionId'
+      responses:
+        '202':
+          description: Cancellation accepted or already terminal
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CancellationResult'
+  /adapter/v1/executions/{executionId}/retry:
+    post:
+      tags: [Executions]
+      operationId: retryExecution
+      parameters:
+        - $ref: '#/components/parameters/ExecutionId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RetryRequest'
+      responses:
+        '202':
+          description: New authorised attempt accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExecutionAcknowledgement'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /adapter/v1/executions/{executionId}/logs:
+    get:
+      tags: [Executions]
+      operationId: getExecutionLogs
+      parameters:
+        - $ref: '#/components/parameters/ExecutionId'
+        - name: cursor
+          in: query
+          schema: { type: string }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 500, default: 100 }
+      responses:
+        '200':
+          description: Bounded, redacted log page
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LogPage'
+  /adapter/v1/health:
+    get:
+      tags: [Health]
+      operationId: health
+      responses:
+        '200':
+          description: Adapter health and readiness
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthReport'
+components:
+  securitySchemes:
+    adapterServiceBearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Placeholder for a future platform-issued adapter service credential; no issuer or flow is selected here.
+  parameters:
+    WorkflowRef:
+      name: workflowRef
+      in: path
+      required: true
+      schema: { type: string, minLength: 1 }
+    VersionRef:
+      name: versionRef
+      in: path
+      required: true
+      schema: { type: string, minLength: 1 }
+    ExecutionId:
+      name: executionId
+      in: path
+      required: true
+      schema: { type: string, minLength: 1 }
+  responses:
+    Unauthorized:
+      description: Adapter authentication failed
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/AdapterError' }
+    BadRequest:
+      description: Invalid contract request
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/AdapterError' }
+    Conflict:
+      description: State or idempotency conflict
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/AdapterError' }
+    RateLimited:
+      description: Adapter or engine rate limit
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/AdapterError' }
+    NotFound:
+      description: Resource not found in authorised tenant scope
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/AdapterError' }
+  schemas:
+    CommonContext:
+      type: object
+      required: [contractVersion, requestId, correlationId, tenantRef, issuedAt]
+      properties:
+        contractVersion: { type: string, const: '1.0' }
+        requestId: { type: string, minLength: 1 }
+        correlationId: { type: string, minLength: 1 }
+        tenantRef: { type: string, minLength: 1, description: Opaque Konam-issued tenant reference }
+        issuedAt: { type: string, format: date-time }
+        deadlineAt: { type: string, format: date-time }
+        actor:
+          type: object
+          required: [principalRef, scopes]
+          properties:
+            principalRef: { type: string }
+            principalType: { type: string, enum: [USER, SERVICE] }
+            scopes:
+              type: array
+              items: { type: string }
+          additionalProperties: false
+    CapabilityReport:
+      type: object
+      required: [contractVersions, operations, features, isolation]
+      properties:
+        contractVersions:
+          type: array
+          items: { type: string }
+        operations:
+          type: object
+          additionalProperties:
+            type: string
+            enum: [SUPPORTED, LIMITED, UNSUPPORTED, UNVERIFIED]
+        features:
+          type: object
+          additionalProperties:
+            type: string
+            enum: [SUPPORTED, LIMITED, UNSUPPORTED, UNVERIFIED]
+        limits:
+          type: object
+          additionalProperties: { type: [string, number, integer, boolean] }
+        isolation:
+          type: object
+          required: [mode, verification]
+          properties:
+            mode: { type: string, enum: [PER_TENANT_INSTANCE, SHARED_WITH_ENFORCED_BOUNDARIES, EXTERNAL_ISOLATION, NONE, UNKNOWN] }
+            verification: { type: string, enum: [VERIFIED, UNVERIFIED, FAILED] }
+            evidenceRef: { type: string }
+          additionalProperties: false
+        limitations:
+          type: array
+          items: { type: string }
+      additionalProperties: false
+    WorkflowBindingRequest:
+      allOf:
+        - $ref: '#/components/schemas/CommonContext'
+        - type: object
+          required: [workflowRef, displayName]
+          properties:
+            workflowRef: { type: string }
+            displayName: { type: string, minLength: 1, maxLength: 200 }
+            definitionDigest: { type: string }
+            definitionRef: { type: string, description: Opaque, authorised definition reference }
+    WorkflowBinding:
+      type: object
+      required: [workflowRef, adapterRef, bindingState]
+      properties:
+        workflowRef: { type: string }
+        adapterRef: { type: string, description: Opaque engine-side reference }
+        bindingState: { type: string, enum: [BOUND, NOT_BOUND] }
+    WorkflowVersionRequest:
+      allOf:
+        - $ref: '#/components/schemas/CommonContext'
+        - type: object
+          required: [versionRef, definitionDigest, definitionRef]
+          properties:
+            versionRef: { type: string }
+            definitionDigest: { type: string }
+            definitionRef: { type: string, description: Opaque authorised source reference }
+    WorkflowVersion:
+      type: object
+      required: [workflowRef, versionRef, adapterVersionRef, state]
+      properties:
+        workflowRef: { type: string }
+        versionRef: { type: string }
+        adapterVersionRef: { type: string }
+        state: { type: string, enum: [MATERIALISED, VALIDATED, VALIDATION_FAILED, PUBLISHED, ACTIVE, INACTIVE] }
+    ValidationResult:
+      type: object
+      required: [valid, findings]
+      properties:
+        valid: { type: boolean }
+        findings:
+          type: array
+          items:
+            type: object
+            required: [code, severity, message]
+            properties:
+              code: { type: string }
+              severity: { type: string, enum: [INFO, WARNING, ERROR] }
+              message: { type: string }
+              location: { type: string }
+              diagnosticRef: { type: string }
+    WorkflowLifecycleResult:
+      type: object
+      required: [workflowRef, versionRef, state]
+      properties:
+        workflowRef: { type: string }
+        versionRef: { type: string }
+        state: { type: string, enum: [PUBLISHED, ACTIVE, INACTIVE] }
+    TriggerRequest:
+      allOf:
+        - $ref: '#/components/schemas/CommonContext'
+        - type: object
+          required: [triggerRef, workflowRef, versionRef, kind, configurationRef]
+          properties:
+            triggerRef: { type: string }
+            workflowRef: { type: string }
+            versionRef: { type: string }
+            kind: { type: string }
+            configurationRef: { type: string, description: Opaque reference; no secret values }
+    TriggerUpdate:
+      type: object
+      properties:
+        enabled: { type: boolean }
+        configurationRef: { type: string }
+      additionalProperties: false
+    TriggerBinding:
+      type: object
+      required: [triggerRef, state]
+      properties:
+        triggerRef: { type: string }
+        state: { type: string, enum: [REGISTERED, ENABLED, DISABLED, REMOVED] }
+    ExecutionDispatchRequest:
+      allOf:
+        - $ref: '#/components/schemas/CommonContext'
+        - type: object
+          required: [executionId, attemptNumber, workflowRef, versionRef, idempotencyKey, input]
+          properties:
+            executionId: { type: string }
+            attemptNumber: { type: integer, minimum: 1 }
+            workflowRef: { type: string }
+            versionRef: { type: string }
+            idempotencyKey: { type: string, minLength: 16, maxLength: 200 }
+            input: { type: object }
+            secretRefs:
+              type: array
+              items: { type: string, description: Opaque, short-lived secret reference }
+            approvalEvidenceRefs:
+              type: array
+              items: { type: string }
+            dataClassification: { type: string, enum: [PUBLIC, INTERNAL, CONFIDENTIAL, RESTRICTED] }
+            timeoutSeconds: { type: integer, minimum: 1 }
+    ExecutionAcknowledgement:
+      type: object
+      required: [executionId, attemptNumber, state, correlationId, outcomeKnown]
+      properties:
+        executionId: { type: string }
+        attemptNumber: { type: integer }
+        engineExecutionRef: { type: string, description: Opaque adapter-only reference }
+        state: { type: string, enum: [ACCEPTED, ALREADY_ACCEPTED, QUEUED, RETRYING] }
+        correlationId: { type: string }
+        outcomeKnown: { type: boolean }
+        duplicate: { type: boolean, default: false }
+    ExecutionStatus:
+      type: object
+      required: [executionId, attemptNumber, state, updatedAt]
+      properties:
+        executionId: { type: string }
+        attemptNumber: { type: integer }
+        state:
+          type: string
+          enum: [ACCEPTED, QUEUED, RUNNING, WAITING, CANCEL_REQUESTED, RETRYING, SUCCEEDED, FAILED, CANCELLED, TIMED_OUT, UNKNOWN]
+        updatedAt: { type: string, format: date-time }
+        startedAt: { type: string, format: date-time }
+        finishedAt: { type: string, format: date-time }
+        outputRef: { type: string, description: Opaque authorised result reference }
+        error: { $ref: '#/components/schemas/AdapterError' }
+    CancellationResult:
+      type: object
+      required: [executionId, accepted, state]
+      properties:
+        executionId: { type: string }
+        accepted: { type: boolean }
+        state: { type: string, enum: [CANCEL_REQUESTED, CANCELLED, ALREADY_TERMINAL, UNSUPPORTED] }
+    RetryRequest:
+      allOf:
+        - $ref: '#/components/schemas/CommonContext'
+        - type: object
+          required: [attemptNumber, idempotencyKey, authorisationRef]
+          properties:
+            attemptNumber: { type: integer, minimum: 2 }
+            idempotencyKey: { type: string, minLength: 16, maxLength: 200 }
+            authorisationRef: { type: string, description: Konam-issued retry authorisation reference }
+    LogPage:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required: [timestamp, level, message]
+            properties:
+              timestamp: { type: string, format: date-time }
+              level: { type: string, enum: [DEBUG, INFO, WARN, ERROR] }
+              message: { type: string }
+              diagnosticRef: { type: string }
+        nextCursor: { type: string }
+    AdapterError:
+      type: object
+      required: [code, message, retryable, outcomeKnown, correlationId]
+      properties:
+        code:
+          type: string
+          enum: [VALIDATION_FAILED, UNSUPPORTED_CAPABILITY, AUTHENTICATION_FAILED, AUTHORIZATION_DENIED, NOT_FOUND, CONFLICT, RATE_LIMITED, TRANSIENT_UNAVAILABLE, TIMEOUT, EXECUTION_FAILED, CANCELLED, INTERNAL_ERROR]
+        message: { type: string }
+        retryable: { type: boolean }
+        outcomeKnown: { type: boolean }
+        retryAfterSeconds: { type: integer, minimum: 0 }
+        correlationId: { type: string }
+        diagnosticRef: { type: string }
+        details:
+          type: object
+          additionalProperties: true
+    HealthReport:
+      type: object
+      required: [status, checkedAt]
+      properties:
+        status: { type: string, enum: [HEALTHY, DEGRADED, UNAVAILABLE] }
+        checkedAt: { type: string, format: date-time }
+        engineReachable: { type: boolean }
+        diagnosticRef: { type: string }
