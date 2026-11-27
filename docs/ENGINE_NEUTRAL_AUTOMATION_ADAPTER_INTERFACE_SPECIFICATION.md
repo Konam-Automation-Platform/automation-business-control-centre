@@ -155,6 +155,14 @@ A dispatch request contains:
 
 The adapter must reject malformed, expired, unauthorised or duplicate requests safely. It must not infer approval from the presence of an approval reference; Konam validates that the reference is current and applicable before dispatch.
 
+
+### 5.3 Contract payload schemas
+
+The companion [JSON Schema bundle](schemas/engine-adapter-contract-v0.1.schema.json) defines machine-readable payload shapes for capability documents, workflow-version registration, execution context, dispatch requests and acknowledgements, execution status, and normalised adapter errors.
+
+The schemas are versioned planning contracts. They deliberately do not define final HTTP routes, authentication headers, callback transport or an OpenAPI document; those are implementation-level choices. Schema validation must be performed after Konam has authenticated the caller and resolved the trusted workspace context. The adapter must never treat a JSON field as proof of identity, permission or approval.
+
+
 ## 6. Capability negotiation and unsupported features
 
 Each adapter advertises a versioned capability document. At minimum it reports:
