@@ -153,7 +153,7 @@ A dispatch request contains:
 - Secret references resolved through an approved mediation path.
 - A policy/approval decision reference where applicable.
 
-The adapter must reject malformed, expired, unauthorised or duplicate requests safely. It must not infer approval from the presence of an approval reference; Konam validates that the reference is current and applicable before dispatch.
+The adapter must reject malformed, expired, unauthorised or duplicate requests safely. It must not infer approval from the presence of an approval reference; Konam validates that the reference is current and applicable before dispatch. The top-level `workspace_id` must match the trusted `context.workspace_id`; reject any mismatch.
 
 
 ### 5.3 Contract payload schemas
