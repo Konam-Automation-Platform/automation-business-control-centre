@@ -187,11 +187,6 @@ paths:
       tags: [Executions]
       operationId: dispatchExecution
       summary: Dispatch an authorised execution attempt
-      parameters:
-        - name: Idempotency-Key
-          in: header
-          required: true
-          schema: { type: string, minLength: 16, maxLength: 200 }
       requestBody:
         required: true
         content:
@@ -245,6 +240,10 @@ paths:
       operationId: retryExecution
       parameters:
         - $ref: '#/components/parameters/ExecutionId'
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, minLength: 16, maxLength: 200 }
       requestBody:
         required: true
         content:
@@ -499,7 +498,7 @@ components:
         executionId: { type: string }
         attemptNumber: { type: integer }
         engineExecutionRef: { type: string, description: Opaque adapter-only reference }
-        state: { type: string, enum: [ACCEPTED, QUEUED, RETRYING] }
+        state: { type: string, enum: [ACCEPTED, ALREADY_ACCEPTED, QUEUED, RETRYING] }
         correlationId: { type: string }
         outcomeKnown: { type: boolean }
         duplicate: { type: boolean, default: false }
@@ -528,10 +527,9 @@ components:
       allOf:
         - $ref: '#/components/schemas/CommonContext'
         - type: object
-          required: [attemptNumber, idempotencyKey, authorisationRef]
+          required: [attemptNumber, authorisationRef]
           properties:
             attemptNumber: { type: integer, minimum: 2 }
-            idempotencyKey: { type: string, minLength: 16, maxLength: 200 }
             authorisationRef: { type: string, description: Konam-issued retry authorisation reference }
     LogPage:
       type: object
