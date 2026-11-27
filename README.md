@@ -12,6 +12,9 @@ This repository is the primary governance and development-control workspace for 
 ## Governance documents
 - [Business Master Register](docs/BUSINESS_MASTER_REGISTER.md)
 - [Technical Architecture Specification](docs/TECHNICAL_ARCHITECTURE.md)
+- [Engine-Neutral Adapter Interface (P1-009)](docs/ENGINE_ADAPTER_INTERFACE_SPECIFICATION.md)
+- [Engine Adapter Conformance Test Specification](docs/ENGINE_ADAPTER_CONFORMANCE_TEST_SPECIFICATION.md)
+- [Reference Adapter OpenAPI Schema](schemas/engine-adapter/v1/engine-adapter.openapi.yaml) (planning contract; not deployed)
 - [Project Governance](docs/PROJECT_GOVERNANCE.md)
 - [Development Governance and Delivery Standard](docs/DEVELOPMENT_GOVERNANCE.md)
 - [Architecture Decision Register](docs/ARCHITECTURE_DECISIONS.md)
