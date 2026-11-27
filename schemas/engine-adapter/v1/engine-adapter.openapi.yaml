@@ -240,10 +240,6 @@ paths:
       operationId: retryExecution
       parameters:
         - $ref: '#/components/parameters/ExecutionId'
-        - name: Idempotency-Key
-          in: header
-          required: true
-          schema: { type: string, minLength: 16, maxLength: 200 }
       requestBody:
         required: true
         content:
@@ -527,9 +523,10 @@ components:
       allOf:
         - $ref: '#/components/schemas/CommonContext'
         - type: object
-          required: [attemptNumber, authorisationRef]
+          required: [attemptNumber, idempotencyKey, authorisationRef]
           properties:
             attemptNumber: { type: integer, minimum: 2 }
+            idempotencyKey: { type: string, minLength: 16, maxLength: 200 }
             authorisationRef: { type: string, description: Konam-issued retry authorisation reference }
     LogPage:
       type: object
