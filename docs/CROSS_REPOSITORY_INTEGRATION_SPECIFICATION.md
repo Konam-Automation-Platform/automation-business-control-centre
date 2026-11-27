@@ -1,6 +1,6 @@
 # Cross-Repository Integration Architecture Specification
 
-> **Status:** Proposed architecture baseline for owner and independent review. Documentation only. This specification does not authorise application implementation, public API exposure, infrastructure provisioning, paid services, production credentials, database migrations or deployment.
+ > **Status:** Owner-confirmed integration defaults; proposed architecture baseline. Documentation only. This specification does not authorise application implementation, public API exposure, infrastructure provisioning, paid services, production credentials, database migrations or deployment.
 >
 > **Repositories:** [Konam Automation Platform](https://github.com/Konam-Automation-Platform/automation-business-control-centre) and [Workflow Gateway](https://github.com/Konam-Automation-Platform/workflow-gateway).
 
@@ -80,7 +80,7 @@ A request may be completed directly by a model without invoking any workflow. An
 
 Konam is authoritative for workspace identity, permissions, entitlements, routing decisions, capability invocations, approvals, execution state, usage and platform audit.
 
-Workflow Gateway may maintain UI-specific session and presentation data. The canonical ownership and retention location for full conversation/message history remains an explicit design decision to resolve before database implementation. Do not create duplicate canonical conversation histories by default. If conversation content is stored by both systems for a justified reason, define a single source of truth, synchronisation rules, retention, export and deletion behaviour first.
+Workflow Gateway may maintain UI-specific session and presentation data. Workflow Gateway owns canonical customer conversation and message history. Konam owns canonical task, execution, approval, usage and platform audit records, and should retain only the minimum task context or references needed to execute and govern the request. Do not create duplicate canonical conversation histories by default. If conversation content is stored by both systems for a justified reason, define a single source of truth, synchronisation rules, retention, export and deletion behaviour first.
 
 ## 5. Interface layers
 
@@ -153,13 +153,13 @@ Konam owns state transitions. Workflow Gateway displays them and must not indepe
 
 ### 5.6 Progress and event delivery
 
-The initial integration may use authenticated status polling to minimise infrastructure assumptions. Server-sent events or authenticated webhooks may be evaluated later when justified.
+**Confirmed planning default:** begin with authenticated status polling. Evaluate server-sent events only when user experience or scale justifies them; defer webhooks until a concrete server-to-server need exists.
 
 Events should include a stable event ID, request ID, correlation ID, event type, sequence or timestamp, and a minimal structured payload. Consumers must tolerate duplicate delivery and out-of-order arrival. Webhooks, if later adopted, require signature verification, replay protection and idempotent handling.
 
 ## 6. Identity, tenancy and authorisation
 
-1. Use standards-based delegated user identity and/or narrowly scoped service identity. OAuth 2.0/OIDC are candidate patterns; the provider and exact flow remain unselected.
+**Confirmed planning default:** Konam is the authoritative platform identity and authorisation boundary. Use OIDC for interactive user authentication and a short-lived, audience-restricted delegated token or equivalent token-exchange pattern for Gateway-to-Konam requests. Keep the represented end-user identity distinct from the Gateway service identity. The concrete identity provider and exact protocol flow remain unselected and require technical validation.
 2. Tokens must be short-lived, audience-restricted and limited to required scopes. Browser credentials must not be reused as privileged server credentials.
 3. Konam validates issuer, audience, expiry, signature, principal, workspace membership, entitlements and requested scopes on every operation.
 4. A workspace ID, organisation ID, role, approval status or entitlement supplied in a JSON body or URL is a selector/reference only; it is never proof of authority.
@@ -184,7 +184,7 @@ An approval is bound to the specific action, parameters, scope and context shown
 - File size, content type, malware scanning, retention, deletion and data-residency rules must be defined before live customer-file processing.
 - Secrets, API keys and provider credentials must never be embedded in prompts, ordinary task payloads or file references.
 
-The authoritative file-storage location and transfer mechanism remain open design decisions.
+**Confirmed planning default:** use a tenant-scoped storage abstraction, opaque file references, encryption, short-lived authorised access and malware/content validation before processing. Keep the storage vendor and exact transfer mechanism open until evaluated.
 
 ## 9. Idempotency, reliability and error handling
 
@@ -249,18 +249,34 @@ No implementation is authorised by this sequence.
 
 These criteria indicate that the proposed architecture document is complete for review; they do not claim that any software implementation or security control exists.
 
-## 15. Open decisions requiring review before implementation
+## 15. Confirmed integration defaults and remaining design work
 
-1. **Identity authority and token flow:** confirm the platform identity provider and exact delegated/service-to-service flow.
-2. **Conversation source of truth:** decide whether canonical conversation/message history belongs in Konam or Workflow Gateway, and define retention/export/deletion responsibilities.
-3. **API ownership and endpoint shape:** approve the internal Konam API contract and independent external Gateway API versioning.
-4. **Event transport:** begin with polling or adopt an event stream; choose only after operational needs and hosting constraints are validated.
-5. **File storage and scanning:** identify the authoritative storage boundary, scanning responsibility and short-lived access mechanism.
-6. **Gateway deployment relationship:** determine whether Gateway and Konam are deployed together, independently, or in multiple managed/customer-hosted configurations.
-7. **Availability and failure objectives:** define service-level expectations, timeout budgets, retry limits and behaviour during partial outages.
-8. **Conversation and task retention:** define data minimisation, customer export/deletion and audit retention without duplicating records.
+The owner has confirmed the following planning defaults. These establish responsibility and sequencing without selecting vendors, committing to production service levels or authorising implementation.
 
-These decisions must be resolved through the existing architecture governance and relevant approved issue scopes. They are not implicit technology selections.
+| Area | Confirmed planning default | Still to validate before implementation |
+|---|---|---|
+| Identity | Konam is authoritative for platform identity and authorisation. Use OIDC for user authentication and short-lived, audience-restricted delegated tokens or equivalent token exchange for Gateway-to-Konam. Keep user and service identities distinct. | Identity provider, exact grant/token-exchange flow, claims, scopes, revocation and client compatibility. |
+| Conversation history | Workflow Gateway owns canonical customer conversation/message history. Konam owns canonical task, execution, approval, usage and audit records; retain only minimum task context/references. | Export, deletion, retention periods, consent and cross-system correlation. |
+| API ownership | Konam owns the internal platform API/schema. Workflow Gateway owns external REST/OpenAPI/MCP contracts and translates between them. Version independently. | Exact endpoint paths, schemas, compatibility matrix and generated contract tests. |
+| Event delivery | Start with authenticated polling. Add SSE only if justified; defer webhooks until a concrete server-to-server need exists. | Polling intervals, rate limits, freshness and event ordering semantics. |
+| Files | Use tenant-scoped storage abstraction, opaque references, encryption, short-lived access and malware/content validation. Keep vendor open. | Storage provider, scanning service, residency, size/type limits, lifecycle and deletion. |
+| Deployment | Keep applications independently deployable and communicate through the versioned Konam API. No direct database sharing or mandatory co-deployment. | Environment topology, networking, secrets delivery and supported customer-hosted variants. |
+| Availability | Define measurable pilot objectives before live pilot. Initially use bounded timeouts/retries, idempotency and explicit unavailable states; do not promise unvalidated SLAs. | Pilot SLOs, timeout budgets, retry ceilings, recovery and partial-outage behaviour. |
+| Retention | Gateway governs conversation retention; Konam governs task/audit retention, with coordinated export/deletion and justified audit retention. | Exact periods, legal obligations, customer controls and deletion propagation. |
+
+These confirmed defaults are architecture decisions for planning, not authorisation to implement, provision infrastructure, expose APIs, process live customer data or incur costs.
+
+### 15.1 Remaining decisions before implementation
+
+1. **Identity provider and exact token flow:** select and validate the concrete provider, claims, scopes, revocation and delegated/service-to-service flow.
+2. **Conversation and task retention:** define exact retention periods, customer export/deletion and coordinated deletion semantics.
+3. **API contract details:** define endpoint paths, schemas, error envelope, compatibility and version support.
+4. **Event semantics:** define polling cadence, limits, ordering and any future SSE criteria.
+5. **File implementation:** select storage and scanning components and define residency, size/type limits and lifecycle.
+6. **Deployment topology:** validate network, secrets and environment arrangements for independently deployable applications.
+7. **Pilot reliability objectives:** define measurable availability, latency, timeout and recovery objectives before any live pilot.
+
+Resolve these through existing architecture governance and approved issue scopes. No technology provider, paid service or production implementation is selected by the defaults above.
 
 ## 16. Non-authorisation and change control
 
