@@ -283,7 +283,6 @@ paths:
     get:
       tags: [Health]
       operationId: health
-      security: []
       responses:
         '200':
           description: Adapter health and readiness
@@ -361,7 +360,6 @@ components:
               type: array
               items: { type: string }
           additionalProperties: false
-      additionalProperties: false
     CapabilityReport:
       type: object
       required: [contractVersions, operations, features, isolation]
