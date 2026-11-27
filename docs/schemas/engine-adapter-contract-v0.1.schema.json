@@ -1,0 +1,490 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://konam.example/schemas/engine-adapter-contract-v0.1.schema.json",
+  "title": "Konam Engine Adapter Contract",
+  "description": "Vendor-neutral logical payload schemas for the Phase 1 adapter contract. This is a planning schema, not a deployed API specification.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/capabilityDocument"
+    },
+    {
+      "$ref": "#/$defs/workflowVersionRegistration"
+    },
+    {
+      "$ref": "#/$defs/dispatchRequest"
+    },
+    {
+      "$ref": "#/$defs/dispatchAccepted"
+    },
+    {
+      "$ref": "#/$defs/executionStatus"
+    },
+    {
+      "$ref": "#/$defs/adapterError"
+    }
+  ],
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "executionContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "principal_ref",
+        "workspace_id",
+        "scopes",
+        "correlation_id",
+        "deadline"
+      ],
+      "properties": {
+        "principal_ref": {
+          "$ref": "#/$defs/identifier"
+        },
+        "workspace_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "scopes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "policy_decision_ref": {
+          "$ref": "#/$defs/identifier"
+        },
+        "approval_decision_ref": {
+          "$ref": "#/$defs/identifier"
+        },
+        "correlation_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "deadline": {
+          "$ref": "#/$defs/timestamp"
+        }
+      }
+    },
+    "capabilityDocument": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_version",
+        "adapter_id",
+        "adapter_version",
+        "supported_engine_versions",
+        "capabilities",
+        "isolation_model"
+      ],
+      "properties": {
+        "contract_version": {
+          "const": "0.1"
+        },
+        "adapter_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "adapter_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "supported_engine_versions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "capabilities": {
+          "type": "object",
+          "additionalProperties": {
+            "enum": [
+              "native",
+              "adapter_emulated",
+              "limited",
+              "unsupported"
+            ]
+          }
+        },
+        "limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "max_input_bytes": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "max_output_bytes": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "max_timeout_seconds": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "max_concurrency": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "rate_limit_per_minute": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "cancellation_semantics": {
+          "enum": [
+            "strong",
+            "best_effort",
+            "unsupported"
+          ]
+        },
+        "retry_semantics": {
+          "enum": [
+            "adapter_controlled",
+            "engine_controlled",
+            "mixed",
+            "unsupported"
+          ]
+        },
+        "idempotency_support": {
+          "type": "boolean"
+        },
+        "secret_reference_support": {
+          "type": "boolean"
+        },
+        "isolation_model": {
+          "enum": [
+            "separate_runtime",
+            "separate_account",
+            "engine_partition",
+            "konam_mediated",
+            "shared_runtime_unverified",
+            "other"
+          ]
+        },
+        "isolation_notes": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "export_import": {
+          "enum": [
+            "portable",
+            "partial",
+            "not_supported",
+            "unknown"
+          ]
+        },
+        "deprecated_capabilities": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "workflowVersionRegistration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation",
+        "workflow_id",
+        "workflow_version_id",
+        "engine_binding_id",
+        "definition_format",
+        "definition_schema_version",
+        "definition_digest",
+        "input_schema",
+        "output_schema",
+        "required_capabilities",
+        "data_classification"
+      ],
+      "properties": {
+        "operation": {
+          "const": "register_workflow_version"
+        },
+        "workflow_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "workflow_version_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "engine_binding_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "definition_format": {
+          "type": "string",
+          "minLength": 1
+        },
+        "definition_schema_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "definition_digest": {
+          "type": "string",
+          "pattern": "^[A-Fa-f0-9]{64}$"
+        },
+        "input_schema": {
+          "type": "object"
+        },
+        "output_schema": {
+          "type": "object"
+        },
+        "required_capabilities": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "data_classification": {
+          "enum": [
+            "public",
+            "internal",
+            "confidential",
+            "restricted"
+          ]
+        },
+        "trigger_declarations": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "secret_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/identifier"
+          }
+        },
+        "timeout_seconds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "idempotency_policy_ref": {
+          "$ref": "#/$defs/identifier"
+        },
+        "approval_policy_ref": {
+          "$ref": "#/$defs/identifier"
+        }
+      }
+    },
+    "dispatchRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation",
+        "konam_execution_id",
+        "workflow_id",
+        "workflow_version_id",
+        "engine_binding_id",
+        "workspace_id",
+        "context",
+        "idempotency_key",
+        "input"
+      ],
+      "properties": {
+        "operation": {
+          "const": "dispatch_execution"
+        },
+        "konam_execution_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "workflow_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "workflow_version_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "engine_binding_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "workspace_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "context": {
+          "$ref": "#/$defs/executionContext"
+        },
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 256
+        },
+        "input": {
+          "type": "object"
+        },
+        "input_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/identifier"
+          }
+        },
+        "secret_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/identifier"
+          }
+        },
+        "timeout_seconds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "requested_at": {
+          "$ref": "#/$defs/timestamp"
+        }
+      }
+    },
+    "dispatchAccepted": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation",
+        "konam_execution_id",
+        "accepted",
+        "state",
+        "correlation_id",
+        "accepted_at"
+      ],
+      "properties": {
+        "operation": {
+          "const": "dispatch_acknowledgement"
+        },
+        "konam_execution_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "accepted": {
+          "type": "boolean"
+        },
+        "state": {
+          "enum": [
+            "ACCEPTED",
+            "QUEUED",
+            "RUNNING",
+            "FAILED"
+          ]
+        },
+        "engine_execution_ref": {
+          "$ref": "#/$defs/identifier"
+        },
+        "correlation_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "accepted_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "duplicate_of_existing": {
+          "type": "boolean"
+        }
+      }
+    },
+    "executionStatus": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation",
+        "konam_execution_id",
+        "state",
+        "correlation_id",
+        "observed_at"
+      ],
+      "properties": {
+        "operation": {
+          "const": "execution_status"
+        },
+        "konam_execution_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "state": {
+          "enum": [
+            "ACCEPTED",
+            "QUEUED",
+            "RUNNING",
+            "WAITING_EXTERNAL",
+            "SUCCEEDED",
+            "FAILED",
+            "CANCEL_REQUESTED",
+            "CANCELLED",
+            "TIMED_OUT",
+            "REQUIRES_ATTENTION"
+          ]
+        },
+        "correlation_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "observed_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "started_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "completed_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "result_ref": {
+          "$ref": "#/$defs/identifier"
+        },
+        "result_digest": {
+          "type": "string",
+          "pattern": "^[A-Fa-f0-9]{64}$"
+        },
+        "error": {
+          "$ref": "#/$defs/adapterError"
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "adapterError": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "category",
+        "retryable",
+        "message",
+        "correlation_id"
+      ],
+      "properties": {
+        "category": {
+          "enum": [
+            "VALIDATION_ERROR",
+            "UNSUPPORTED_CAPABILITY",
+            "AUTHENTICATION_ERROR",
+            "AUTHORIZATION_ERROR",
+            "RATE_LIMITED",
+            "TRANSIENT_UNAVAILABLE",
+            "TIMEOUT",
+            "EXECUTION_FAILED",
+            "CANCEL_UNSUPPORTED",
+            "STATE_UNRECONCILED",
+            "INTERNAL_ADAPTER_ERROR"
+          ]
+        },
+        "retryable": {
+          "type": "boolean"
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "diagnostic_ref": {
+          "$ref": "#/$defs/identifier"
+        },
+        "retry_after_seconds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "correlation_id": {
+          "$ref": "#/$defs/identifier"
+        }
+      }
+    }
+  }
+}
