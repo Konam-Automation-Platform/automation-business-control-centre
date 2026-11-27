@@ -10,7 +10,7 @@
 3. Keep the proprietary customer/control plane separate from replaceable workflow execution.
 4. Enforce tenant isolation, least privilege, credential protection and auditability.
 5. Support multiple workflow engines, AI model providers and external tools through replaceable adapters.
-6. Use a Workflow Gateway to select the safest and most suitable handling path for each request.
+6. Use the Konam Capability Router to select the safest and most suitable handling path for each request.
 7. Keep operational cost and vendor lock-in visible and manageable.
 
 ## 2. Logical architecture
@@ -20,11 +20,11 @@ flowchart TB
   U[Customer users and administrators] --> UI[Customer portal / product interfaces]
   UI --> API[Platform API and identity boundary]
   API --> CP[Proprietary control plane]
-  CP --> GW[Workflow Gateway / request router]
-  GW -->|Direct reasoning| AI[AI intelligence services]
-  GW -->|Authorised tools| TOOL[External tools and integrations]
-  GW -->|Existing reusable process| AD[Execution engine adapter]
-  GW -->|Human approval required| AP[Approval service / human]
+  CP --> CR[Konam Capability Router]
+  CR -->|Direct reasoning| AI[AI intelligence services]
+  CR -->|Authorised tools| TOOL[External tools and integrations]
+  CR -->|Existing reusable process| AD[Execution engine adapter]
+  CR -->|Human approval required| AP[Approval service / human]
   CP --> DB[(Platform relational data)]
   CP --> SEC[Secrets and credential references]
   CP --> AUD[Audit and usage records]
@@ -35,7 +35,7 @@ flowchart TB
   ENG --> EXT
 ```
 
-This is a logical view, not a deployment diagram or proof that any specific product is selected. The Gateway is a logical capability; its eventual service boundaries and implementation remain to be specified.
+This is a logical view, not a deployment diagram or proof that any specific product is selected. The Konam Capability Router is an internal logical capability; its eventual service boundaries and implementation remain to be specified. It is distinct from the separate customer-facing Workflow Gateway application.
 
 ## 3. Architectural layers
 
@@ -59,16 +59,16 @@ The control plane is the authoritative source for customer/product state. It del
 ### 3.3 Execution plane
 Runs workflows, triggers, schedules, retries and integrations. Activepieces Community Edition is an initial candidate only. n8n, Node-RED, Kestra and custom orchestration remain alternatives pending comparative and licensing review.
 
-The execution plane must be replaceable through an adapter contract. Engine-specific IDs and payloads should be mapped at the adapter boundary. The execution plane is not the platform's problem-solving brain: it runs approved reusable processes selected or invoked through the Gateway.
+The execution plane must be replaceable through an adapter contract. Engine-specific IDs and payloads should be mapped at the adapter boundary. The execution plane is not the platform's problem-solving brain: it runs approved reusable processes selected or invoked through the Konam Capability Router.
 
 ### 3.4 Intelligence and agent services
 Provide bounded AI reasoning, classification, drafting and tool orchestration. Python and TypeScript are candidate implementation languages. Agent reasoning should hand off deterministic and repeatable tasks to workflows where appropriate.
 
 Agents must use scoped identities and mediated tools. High-risk actions require human approval. Agent memory/context must be tenant-scoped, purpose-limited and subject to retention controls.
 
-### 3.5 Workflow Gateway
+### 3.5 Konam Capability Router
 
-The Workflow Gateway is the decision and coordination capability between incoming requests and the platform's available problem-solving resources. It should progressively evaluate:
+The Konam Capability Router is the decision and coordination capability between incoming requests and the platform's available problem-solving resources. It should progressively evaluate:
 
 1. Can an approved AI model solve the request directly within its permissions, data policy, cost and risk limits?
 2. Are external tools, APIs or integrations required, and are they authorised and available?
@@ -76,9 +76,11 @@ The Workflow Gateway is the decision and coordination capability between incomin
 4. If no suitable path exists, is a new workflow justified by recurrence, deterministic execution, business rules, trigger requirements, auditability or operational value? A one-off problem that AI or tools can handle should not automatically generate a workflow.
 5. Does the selected action or workflow require human approval before execution or before a consequential step?
 
-The Gateway may combine AI reasoning, tools and workflows in one task. It must explain or record the selected route and rationale at an appropriate level, preserve correlation across hand-offs, and provide a safe fallback when a capability is unavailable. Unsupported capabilities must be surfaced rather than silently simulated. It must not bypass tenant authorisation, entitlements, data controls, approval policy, rate limits, audit or secrets mediation. AI suggestions do not grant permission to execute.
+The Capability Router may combine AI reasoning, tools and workflows in one task. It must explain or record the selected route and rationale at an appropriate level, preserve correlation across hand-offs, and provide a safe fallback when a capability is unavailable. Unsupported capabilities must be surfaced rather than silently simulated. It must not bypass tenant authorisation, entitlements, data controls, approval policy, rate limits, audit or secrets mediation. AI suggestions do not grant permission to execute.
 
-The Gateway is model-agnostic and must not be hard-wired to a single model vendor or workflow engine. Detailed contracts, policy evaluation, capability discovery, routing and audit requirements are to be specified within existing Phase 1 issue scopes; this paragraph does not authorise implementation or create new backlog scope.
+The Capability Router is model-agnostic and must not be hard-wired to a single model vendor or workflow engine. Detailed contracts, policy evaluation, capability discovery, routing and audit requirements are to be specified within existing Phase 1 issue scopes; this paragraph does not authorise implementation or create new backlog scope.
+
+**Cross-repository terminology:** the customer-facing Workflow Gateway application is maintained separately in [Konam-Automation-Platform/workflow-gateway](https://github.com/Konam-Automation-Platform/workflow-gateway). Within this Konam control-plane architecture, the internal request-assessment and capability-routing responsibility is referred to as the **Konam Capability Router** (a logical name, not a commitment to a separate service). The application submits requests to Konam and presents results; Konam remains authoritative for routing, identity, tenant policy, capability registries, execution, approvals and platform audit. See [Cross-Repository Integration Architecture Specification](CROSS_REPOSITORY_INTEGRATION_SPECIFICATION.md) for the proposed contract.
 
 ### 3.6 Data layer
 PostgreSQL is the initial relational data foundation candidate. Supabase is a candidate platform for database/authentication capabilities, subject to evaluation.
@@ -125,7 +127,7 @@ The exact split between central control plane and customer-hosted components rem
 2. **Identity interface:** user, organisation membership, role and service identity checks.
 3. **Product interface:** product configuration, version and entitlement checks.
 4. **Execution adapter:** engine-neutral workflow lifecycle, trigger registration, dispatch, status, cancellation and logs.
-5. **Workflow Gateway interface:** request assessment, route selection, capability discovery, policy checks, approval hand-off and route/audit correlation.
+5. **Konam Capability Router interface:** request assessment, route selection, capability discovery, policy checks, approval hand-off and route/audit correlation.
 6. **Agent/tool interface:** typed, scoped tool invocation with tenant context and audit.
 7. **Model adapter:** provider-neutral request/response, capability metadata, policy and cost controls.
 8. **Events/webhooks:** authenticated, idempotent and tenant-routed event delivery.
@@ -157,7 +159,7 @@ Activepieces capability review and commercial licensing review are separate mand
 - Secrets management and credential delegation across execution engines.
 - Model privacy, cost, latency, provider-specific capability differences and reliable capability/routing evaluation.
 - Avoiding over-automation: deciding when direct AI/tool handling is preferable to building and maintaining a workflow.
-- Safe Gateway fallback, routing transparency, and consistent policy enforcement across AI, tools and workflows.
+- Safe routing fallback, routing transparency, and consistent policy enforcement across AI, tools and workflows.
 - Cost and reliability of persistent workers, queues, storage, backups and observability.
 - Data residency, privacy and sector-specific obligations in target markets.
 
