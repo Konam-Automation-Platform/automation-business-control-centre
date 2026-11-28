@@ -1,6 +1,6 @@
 # Phase 1 Backlog Index
 
-The 32 approved Phase 1 work items are tracked in GitHub Issues. Internal identifiers (P1-xxx) are stable references; GitHub issue numbers are operational references.
+The 32 approved Phase 1 work items, plus P1-033 (a scope addition approved by the owner on 28 November 2026), are tracked in GitHub Issues. Internal identifiers (P1-xxx) are stable references; GitHub issue numbers are operational references.
 
 ## Epic 1 — Business Governance and Development Control
 - [P1-001 — Business Master Register](../issues/1)
@@ -13,6 +13,7 @@ The 32 approved Phase 1 work items are tracked in GitHub Issues. Internal identi
 - [P1-006 — Commercial Licensing Review](../issues/6)
 - [P1-007 — Alternative Automation Engines Evaluation](../issues/7)
 - [P1-008 — Infrastructure Feasibility](../issues/8)
+- [P1-033 — Gateway-to-Konam Internal API Contract](../issues/36) — added 28 November 2026 by owner approval
 
 ## Epic 3 — Automation Engine Foundation
 - [P1-009 — Engine-Neutral Automation Interface](../issues/9)
@@ -56,7 +57,8 @@ The 32 approved Phase 1 work items are tracked in GitHub Issues. Internal identi
 - P1-015 depends on P1-013 and P1-021.
 - P1-022 depends on P1-015 and P1-021.
 - Execute P1-028 before P1-025, P1-026 and P1-027.
-- P1-032 is the mandatory Phase 1 exit gate. Phase 2 requires explicit owner approval.
+- P1-033 depends on P1-002 and P1-018.
+- P1-032 is the mandatory Phase 1 exit gate. Phase 2 requires explicit owner approval. Whether the P1-032 readiness review must cover P1-033 is for the owner to confirm.
 
 ## Recommended batches
 1. P1-001–P1-004
@@ -65,9 +67,10 @@ The 32 approved Phase 1 work items are tracked in GitHub Issues. Internal identi
 4. P1-017–P1-024
 5. P1-028, then P1-025–P1-027
 6. P1-029–P1-032
+7. P1-033 (scope addition approved 28 November 2026; depends on P1-002 and P1-018)
 
 ## Label and milestone setup
-The 21 project labels have been created and applied across all 32 Phase 1 issues. All 32 issues are attached to the `Phase 1 — Platform Foundation` milestone. See the repository Labels page and milestone #1 for the live records.
+The 21 project labels have been created and applied across the 32 approved Phase 1 issues and P1-033. All 33 issues are attached to the `Phase 1 — Platform Foundation` milestone. See the repository Labels page and milestone #1 for the live records.
 
 ## Batch 2 evidence
 - [Activepieces CE Technical Evaluation](ACTIVEPIECES_TECHNICAL_EVALUATION.md) — P1-005; documentary review complete, runtime tests outstanding.
