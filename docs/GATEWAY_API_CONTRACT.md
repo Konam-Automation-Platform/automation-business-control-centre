@@ -77,7 +77,7 @@ These answer the nine questions raised in the Gateway proposal. All were made by
 - [x] Reference formats agree with the Gateway-owned database specification
 - [x] Gateway decisions OD-5 to OD-8 are answered
 - [x] The contract-test approach is described
-- [ ] **Owner review recorded**
+- [x] **Owner review recorded:** the owner approved draft 0.1 for merge on 1 December 2026. The contract remains a draft with provisional decisions, and P1-033 stays open until the owner closes it
 
 ## 9. Non-authorisation
 
