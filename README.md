@@ -44,7 +44,7 @@ Phase 1 covers governance, technical and licensing validation, architecture, aut
 
 Phase 1 does **not** authorise full portal implementation, production deployment, live customer onboarding, paid infrastructure, production database migrations, marketplace and payment processing, or a commercial commitment to an unvalidated automation engine.
 
-P1-032 is the mandatory Phase 1 exit gate. Completion of the backlog does not itself authorise Phase 2; explicit owner approval is required.
+P1-032 is the mandatory Phase 1 exit gate and currently lists P1-001 through P1-031 as dependencies. P1-033 was added later; its status must be reported in the readiness evidence, while whether it is a formal prerequisite to the P1-032 exit decision remains for the owner to confirm. Completion of the backlog does not itself authorise Phase 2; explicit owner approval is required.
 
 ## Initial product priorities
 1. AI Business Enquiry Manager
