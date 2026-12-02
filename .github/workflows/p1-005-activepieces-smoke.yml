@@ -117,6 +117,8 @@ jobs:
           #!/usr/bin/env bash
           set -euo pipefail
           cd /tmp/ap-evaluation
+          docker compose version
+          docker compose --env-file .env -f compose.yml config >/dev/null
           docker compose --env-file .env -f compose.yml up -d --scale worker=1
 
           echo "Waiting for Activepieces health endpoint..."
