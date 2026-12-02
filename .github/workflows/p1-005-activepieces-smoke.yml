@@ -1,0 +1,171 @@
+name: P1-005 Activepieces CE runtime smoke test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  activepieces-ce-smoke:
+    name: Pinned CE stack startup and health
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Prepare ephemeral test environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/ap-evaluation
+          cd /tmp/ap-evaluation
+
+          cat > .env <<EOF
+          AP_API_KEY=$(openssl rand -hex 32)
+          AP_ENCRYPTION_KEY=$(openssl rand -hex 16)
+          AP_JWT_SECRET=$(openssl rand -hex 32)
+          AP_ENVIRONMENT=prod
+          AP_FRONTEND_URL=http://localhost:8080
+          AP_WEBHOOK_TIMEOUT_SECONDS=30
+          AP_TRIGGER_DEFAULT_POLL_INTERVAL=5
+          AP_POSTGRES_DATABASE=activepieces
+          AP_POSTGRES_HOST=postgres
+          AP_POSTGRES_PORT=5432
+          AP_POSTGRES_USERNAME=postgres
+          AP_POSTGRES_PASSWORD=$(openssl rand -hex 32)
+          AP_EXECUTION_MODE=UNSANDBOXED
+          AP_REDIS_HOST=redis
+          AP_REDIS_PORT=6379
+          AP_FLOW_TIMEOUT_SECONDS=600
+          AP_TELEMETRY_ENABLED=false
+          AP_TEMPLATES_SOURCE_URL=
+          AP_TOOL_SEARCH_ENABLED=false
+          EOF
+          chmod 600 .env
+
+          cat > compose.yml <<'YAML'
+          services:
+            postgres:
+              image: pgvector/pgvector:0.8.0-pg14
+              env_file: .env
+              environment:
+                POSTGRES_DB: ${AP_POSTGRES_DATABASE}
+                POSTGRES_USER: ${AP_POSTGRES_USERNAME}
+                POSTGRES_PASSWORD: ${AP_POSTGRES_PASSWORD}
+              healthcheck:
+                test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+                interval: 5s
+                timeout: 5s
+                retries: 20
+              volumes:
+                - postgres_data:/var/lib/postgresql/data
+              networks: [ap-eval]
+
+            redis:
+              image: redis:7.0.7
+              healthcheck:
+                test: ["CMD", "redis-cli", "ping"]
+                interval: 5s
+                timeout: 3s
+                retries: 20
+              volumes:
+                - redis_data:/data
+              networks: [ap-eval]
+
+            app:
+              image: ghcr.io/activepieces/activepieces:0.94.0@sha256:24bb1e5e1a0cca485d0ba162061ffb896e7c14ce0c5f2466c16cd959f1f31d09
+              env_file: .env
+              environment:
+                AP_CONTAINER_TYPE: APP
+              ports:
+                - "8080:80"
+              depends_on:
+                postgres:
+                  condition: service_healthy
+                redis:
+                  condition: service_healthy
+              volumes:
+                - app_cache:/usr/src/app/cache
+              networks: [ap-eval]
+
+            worker:
+              image: ghcr.io/activepieces/activepieces:0.94.0@sha256:24bb1e5e1a0cca485d0ba162061ffb896e7c14ce0c5f2466c16cd959f1f31d09
+              env_file: .env
+              environment:
+                AP_CONTAINER_TYPE: WORKER
+                AP_FRONTEND_URL: http://app
+              depends_on:
+                app:
+                  condition: service_started
+                postgres:
+                  condition: service_healthy
+                redis:
+                  condition: service_healthy
+              volumes:
+                - app_cache:/usr/src/app/cache
+              networks: [ap-eval]
+
+          volumes:
+            postgres_data:
+            redis_data:
+            app_cache:
+
+          networks:
+            ap-eval:
+          YAML
+
+          cat > run-smoke.sh <<'BASH'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          cd /tmp/ap-evaluation
+          docker compose --env-file .env -f compose.yml up -d --scale worker=1
+
+          echo "Waiting for Activepieces health endpoint..."
+          for attempt in $(seq 1 60); do
+            if curl --connect-timeout 3 --max-time 5 -fsS http://127.0.0.1:8080/api/v1/health -o health.json; then
+              echo "Activepieces health endpoint responded:"
+              cat health.json
+              break
+            fi
+            if [ "$attempt" -eq 60 ]; then
+              echo "Activepieces did not become healthy within five minutes."
+              exit 1
+            fi
+            sleep 5
+          done
+
+          docker compose --env-file .env -f compose.yml exec -T postgres pg_isready -U postgres -d activepieces
+          docker compose --env-file .env -f compose.yml exec -T redis redis-cli ping | grep -qx PONG
+
+          echo "Checking that exactly one worker service is running..."
+          docker compose --env-file .env -f compose.yml ps --format json | jq -s -e '[.[] | select(.Service == "worker" and .State == "running")] | length == 1'
+
+          echo "Restarting worker and checking recovery..."
+          docker compose --env-file .env -f compose.yml restart worker
+          for attempt in $(seq 1 30); do
+            if docker compose --env-file .env -f compose.yml ps --format json | jq -s -e '[.[] | select(.Service == "worker" and .State == "running")] | length == 1' >/dev/null; then
+              break
+            fi
+            if [ "$attempt" -eq 30 ]; then
+              echo "Worker did not return to running state."
+              exit 1
+            fi
+            sleep 2
+          done
+
+          curl --connect-timeout 3 --max-time 5 -fsS http://127.0.0.1:8080/api/v1/health
+          echo "P1-005 smoke checks passed."
+          BASH
+          chmod +x run-smoke.sh
+
+      - name: Start stack and run smoke checks
+        run: /tmp/ap-evaluation/run-smoke.sh
+
+      - name: Capture diagnostic logs
+        if: always()
+        shell: bash
+        run: |
+          if [ -d /tmp/ap-evaluation ]; then
+            cd /tmp/ap-evaluation
+            docker compose --env-file .env -f compose.yml logs --no-color --tail=100 app worker postgres redis || true
+            docker compose --env-file .env -f compose.yml down --volumes --remove-orphans || true
+          fi
