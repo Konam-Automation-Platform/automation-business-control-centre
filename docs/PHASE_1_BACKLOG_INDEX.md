@@ -58,7 +58,7 @@ The 32 approved Phase 1 work items, plus P1-033 (a scope addition approved by th
 - P1-022 depends on P1-015 and P1-021.
 - Execute P1-028 before P1-025, P1-026 and P1-027.
 - P1-033 depends on P1-002 and P1-018.
-- P1-032 is the mandatory Phase 1 exit gate. Phase 2 requires explicit owner approval. Whether the P1-032 readiness review must cover P1-033 is for the owner to confirm.
+- P1-032 is the mandatory Phase 1 exit gate and formally depends on P1-001–P1-031 plus P1-033. P1-033 must pass its specification/review gate before P1-032 can pass; no production implementation or deployment is required. Phase 2 still requires explicit owner approval.
 
 ## Recommended batches
 1. P1-001–P1-004
@@ -66,8 +66,8 @@ The 32 approved Phase 1 work items, plus P1-033 (a scope addition approved by th
 3. P1-009–P1-016
 4. P1-017–P1-024
 5. P1-028, then P1-025–P1-027
-6. P1-029–P1-032
-7. P1-033 (scope addition approved 28 November 2026; depends on P1-002 and P1-018)
+6. P1-029–P1-031 and P1-033 (P1-033 depends on P1-002 and P1-018)
+7. P1-032 — Phase 1 exit review, after all prerequisites are satisfied
 
 ## Label and milestone setup
 The 21 project labels have been created and applied across the 32 approved Phase 1 issues and P1-033. All 33 issues are attached to the `Phase 1 — Platform Foundation` milestone. See the repository Labels page and milestone #1 for the live records.
