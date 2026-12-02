@@ -204,3 +204,20 @@ Material changes require a recorded decision in the control repository and updat
 ## 12. Review cadence
 
 Review this strategy at each major platform milestone and at least quarterly once commercial pilots begin. Update it when evidence changes the target segment, platform boundary, revenue model, risk profile or portfolio classification.
+
+
+## 13. Competitive reality and initial market-entry discipline
+
+The markets adjacent to Konam's planned capabilities are already competitive. Model gateways, agent frameworks, RAG services, workflow automation, and AI governance/orchestration each have established open-source providers, specialist vendors and hyperscalers. A generic model proxy, chatbot wrapper, agent builder or workflow catalogue is not a defensible market position by itself.
+
+Konam should therefore:
+- Compete initially on a narrow customer outcome, not on the breadth of its infrastructure feature list.
+- Build reusable infrastructure behind the first offer, but do not delay customer discovery until the platform is complete.
+- Use the existing Phase 1 market-validation and pricing issues (P1-029 to P1-031) to test buyer access, recurring pain, existing alternatives, switching barriers and willingness to pay.
+- Differentiate through practical integration, managed onboarding, dependable operations, human control, transparent costs and customer support where customers demonstrate that these matter.
+- Validate PNG-specific advantages such as local relationships, mobile-first/low-bandwidth delivery and operational familiarity rather than assuming they guarantee demand.
+- Design the APIs, tenancy and security for international use, but do not prioritise broad international distribution before a supportable offer is proven.
+
+The initial AI Business Enquiry Manager, AI Business Administration Assistant and AI Sales and Follow-up Assistant are hypotheses to compare, not commitments to build all three at once. Select one first offer using customer evidence, measurable value, repeat frequency, data sensitivity, integration effort, support burden and realistic unit economics. If existing alternatives already satisfy the customer, narrow or change the offer rather than building a duplicate.
+
+This competitive assessment is a strategic planning baseline, not a complete market map. Competitor capabilities and pricing change; validate named alternatives during customer discovery before making comparative claims or commercial promises.
