@@ -33,7 +33,7 @@ The Konam Capability Router should progressively assess: (a) can AI safely solve
 
 **Governance boundary:** AI models, tools and workflow engines remain replaceable providers behind controlled interfaces. The Konam Capability Router must respect tenant context, entitlements, permissions, data policies, audit requirements, rate/cost limits and human-approval rules. Model output is not itself authorisation to perform an action. Workflow execution remains subject to the existing engine-neutral and security principles.
 
-**Status and scope:** This is an accepted strategic architecture direction for future planning and specifications. It does not add a Phase 1 implementation deliverable, alter the approved 32-issue backlog, select a model/provider, approve a new workflow, or authorise implementation, spending, production use or scope expansion. Relevant existing specifications should reflect this principle when they are worked on within their already-approved scope.
+**Status and scope:** This is an accepted strategic architecture direction for future planning and specifications. It does not add a Phase 1 implementation deliverable or change the original 32-issue baseline; P1-033 remains the separately owner-approved scope addition and a mandatory prerequisite to the P1-032 exit review. It does not select a model/provider, approve a new workflow, or authorise implementation, spending, production use or scope expansion. Relevant existing specifications should reflect this principle when they are worked on within their already-approved scope.
 
 ## Decision safeguards
 - ADR-004 is not a final commercial engine selection. P1-005 and P1-006 must establish technical fit and licensing/commercial suitability.
