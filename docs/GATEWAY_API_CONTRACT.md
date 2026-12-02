@@ -1,6 +1,6 @@
 # Gateway-to-Konam Internal API Contract (Draft 0.1)
 
-> **Status: draft for owner review, prepared 1 December 2026 under issue P1-033.** Konam owns this contract. It was derived from the Gateway-side [consumer proposal](https://github.com/Konam-Automation-Platform/workflow-gateway/blob/main/docs/KONAM_API_CONSUMER_CONTRACT_PROPOSAL.md) and the [Cross-Repository Integration Specification](CROSS_REPOSITORY_INTEGRATION_SPECIFICATION.md). It is design and documentation only: it authorises no implementation, endpoint exposure, identity-provider configuration, paid infrastructure, live data or vendor selection. Machine-readable form: [gateway-api.openapi.yaml](../schemas/gateway-api/v1/gateway-api.openapi.yaml) (OpenAPI 3.1, validated).
+> **Status: Draft 0.1; the owner approved this version for merge on 1 December 2026. The decisions remain provisional, and P1-033 stays open pending completion of its remaining review and disposition requirements.** Konam owns this contract. It was derived from the Gateway-side [consumer proposal](https://github.com/Konam-Automation-Platform/workflow-gateway/blob/main/docs/KONAM_API_CONSUMER_CONTRACT_PROPOSAL.md) and the [Cross-Repository Integration Specification](CROSS_REPOSITORY_INTEGRATION_SPECIFICATION.md). It is design and documentation only: it authorises no implementation, endpoint exposure, identity-provider configuration, paid infrastructure, live data or vendor selection. Machine-readable form: [gateway-api.openapi.yaml](../schemas/gateway-api/v1/gateway-api.openapi.yaml) (OpenAPI 3.1, validated).
 
 ## 1. Purpose and authority
 
@@ -64,7 +64,7 @@ These answer the nine questions raised in the Gateway proposal. All were made by
 
 - **P1-002** (closed) defines the architecture this contract follows.
 - **P1-018** (open) receives the identity requirements above and still selects the provider and token flow.
-- **P1-032** (readiness review): whether it must cover P1-033 is the owner's call, as recorded in the backlog index.
+- **P1-032** (Phase 1 readiness review): P1-033 is a mandatory prerequisite to passing the exit gate. The contract must be sufficiently complete, versioned, internally consistent and independently reviewed, with required owner decisions resolved or explicitly dispositioned. This is a specification/review gate; no production implementation or deployment is required.
 - Gateway-side records: the [Gateway-owned database specification](https://github.com/Konam-Automation-Platform/workflow-gateway/blob/main/docs/GATEWAY_DATABASE_SPECIFICATION.md) uses opaque references, a request-link cache and the decisions OD-5 to OD-8, which this draft answers consistently.
 
 ## 8. P1-033 acceptance status
