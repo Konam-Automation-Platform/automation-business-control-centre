@@ -1,7 +1,7 @@
 # Konam Ecosystem Strategy
 
 **Status:** Owner-approved strategic direction; planning baseline  
-**Version:** 1.0  
+**Version:** 1.1  
 **Control repository:** `Konam-Automation-Platform/automation-business-control-centre`  
 **Market direction:** Papua New Guinea first for discovery and early validation; international distribution designed in from the outset  
 **Commercial objective:** Sustainable recurring revenue from reusable AI infrastructure, complemented by product and managed-service revenue
