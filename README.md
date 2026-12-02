@@ -9,9 +9,19 @@ This repository is the primary governance and development-control workspace for 
 - Record risks, dependencies, approvals, evidence and readiness decisions.
 - Provide a traceable control point for work across the platform repositories.
 
+## Ecosystem strategy
+The owner-approved Konam ecosystem direction is documented in:
+- [Konam Ecosystem Strategy](docs/KONAM_ECOSYSTEM_STRATEGY.md)
+- [Konam Platform Architecture](docs/KONAM_PLATFORM_ARCHITECTURE.md)
+- [Repository Implementation Plan](docs/REPOSITORY_IMPLEMENTATION_PLAN.md)
+- [Ecosystem Roadmap](docs/KONAM_ECOSYSTEM_ROADMAP.md)
+
+These documents establish portfolio direction and proposed cross-repository boundaries. They do not override existing project specifications, issue scopes, ADRs or approval gates.
+
 ## Governance documents
 - [Business Master Register](docs/BUSINESS_MASTER_REGISTER.md)
 - [Technical Architecture Specification](docs/TECHNICAL_ARCHITECTURE.md)
+- [Cross-Repository Integration Specification](docs/CROSS_REPOSITORY_INTEGRATION_SPECIFICATION.md)
 - [Engine-Neutral Adapter Interface (P1-009)](docs/ENGINE_ADAPTER_INTERFACE_SPECIFICATION.md)
 - [Engine Adapter Conformance Test Specification](docs/ENGINE_ADAPTER_CONFORMANCE_TEST_SPECIFICATION.md)
 - [Reference Adapter OpenAPI Schema](schemas/engine-adapter/v1/engine-adapter.openapi.yaml) (planning contract; not deployed)
