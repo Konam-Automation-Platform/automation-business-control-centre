@@ -110,7 +110,23 @@
               "capability": {"type": "string", "pattern": "^[a-z][a-z0-9._-]{1,63}$"},
               "sideEffectClass": {"type": "string", "enum": ["read-only", "reversible", "external-side-effect", "irreversible"]},
               "approvalRequired": {"type": "boolean", "default": false}
-            }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "sideEffectClass": {"enum": ["external-side-effect", "irreversible"]}
+                  },
+                  "required": ["sideEffectClass"]
+                },
+                "then": {
+                  "properties": {
+                    "approvalRequired": {"const": true}
+                  },
+                  "required": ["approvalRequired"]
+                }
+              }
+            ]
           },
           "maxItems": 100
         },
