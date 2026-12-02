@@ -8,7 +8,7 @@
 
 This roadmap builds on the existing Konam programme. It does not create a second foundation programme or replace repository-specific milestones, approved issue scopes, ADRs or owner decisions.
 
-**Current control point:** Konam Automation Platform remains in **Phase 1 — Platform Foundation**. The existing backlog contains P1-001 through P1-032 plus the owner-approved P1-033 scope addition. P1-032 remains the mandatory Phase 1 exit review. The owner must explicitly approve Phase 2 after that review.
+**Current control point:** Konam Automation Platform remains in **Phase 1 — Platform Foundation**. The existing backlog contains P1-001 through P1-032 plus the owner-approved P1-033 scope addition. P1-032 is the mandatory Phase 1 exit review; its current issue dependencies name P1-001 through P1-031. Because P1-033 was added later, its status must be reported in the readiness evidence, while whether it is a formal prerequisite to Phase 2 remains an explicit owner decision.
 
 The portfolio-reconciliation work described in the repository implementation plan is an immediate review activity within the existing governance work. It is not a new numbered phase, does not reset the backlog and does not create duplicate issues.
 
@@ -16,7 +16,7 @@ The portfolio-reconciliation work described in the repository implementation pla
 
 | Programme stage | Current scope | Exit gate |
 |---|---|---|
-| Phase 1 — Platform Foundation (active) | Complete the existing 33-item work programme: governance, architecture, technical/licensing validation, API and adapter contracts, identity/security/data foundations, initial product specifications, market validation and pricing experiments | P1-032 readiness review; owner explicitly approves or declines Phase 2 |
+| Phase 1 — Platform Foundation (active) | Complete the existing Phase 1 work programme: P1-001–P1-032 plus the approved P1-033 scope addition. P1-032 currently lists P1-001–P1-031 as dependencies; report P1-033 separately until the owner confirms whether it is a formal Phase 1 exit prerequisite | P1-032 readiness review; owner explicitly approves or declines Phase 2 |
 | Phase 2 — Controlled implementation (not yet authorised) | Only the scope separately approved after Phase 1; likely a narrow synthetic-data demonstrator and bounded internal integration | Approved scope, contract/security review, CI evidence and demonstrator acceptance |
 | Phase 3 — Pilot readiness and validation (future, approval-gated) | Select one customer problem based on evidence; harden privacy, isolation, operations, support, metering and recovery | Written pilot scope, customer consent, legal/privacy review, cost and risk evidence, separate owner approval for live use |
 | Phase 4 — Commercial beta (future, approval-gated) | Package the proven offer, onboarding, support, pricing, developer documentation and partner channel | Repeat usage, supportable operations, approved commercial terms and measured contribution economics |
