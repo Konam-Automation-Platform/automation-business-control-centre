@@ -93,7 +93,7 @@ A manual-only, ephemeral GitHub Actions smoke harness is proposed in [P1-005 wor
 - It creates random test-only API, encryption, JWT and PostgreSQL credentials at runtime; no secrets are committed or stored as repository secrets.
 - It starts one app, one worker, PostgreSQL and Redis on an ephemeral GitHub-hosted runner.
 - It checks the documented health endpoint, PostgreSQL readiness, Redis readiness, worker process state and worker restart recovery.
-- It disables telemetry and tool-search, uses no customer data, and destroys all containers and volumes after the run.
+- It disables telemetry and tool-search, uses no customer data, does not create a flow or execute user-supplied code, and destroys all containers and volumes after the run. The app is reachable only on the ephemeral runner's loopback interface.
 - It is triggered manually only; it does not run on pull requests and does not expose a public endpoint.
 
 The upstream self-hosting guide specifies Docker Compose v2 and a minimum 2 vCPU / 4 GB RAM baseline, and documents the four-container app/worker/PostgreSQL/Redis topology and `/api/v1/health` check. The official 0.94.0 release and container package were published in late November 2026. Sources:
