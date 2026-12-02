@@ -1,15 +1,15 @@
 # Konam Ecosystem — Repository Implementation Plan
 
 **Status:** Proposed delivery and repository-governance plan  
-**Version:** 1.0  
+**Version:** 1.1  
 **Control repository:** `Konam-Automation-Platform/automation-business-control-centre`  
 **Mode:** Incremental integration; no mass migration or repository consolidation
 
-## 1. Purpose
+## 1. Purpose and authority
 
-Translate the approved Konam ecosystem strategy into a controlled repository plan. The plan clarifies each repository's role, identifies integration candidates and sequences work without rewriting working applications or silently changing existing project scope.
+Translate the approved Konam ecosystem strategy into a controlled repository plan. This is a portfolio-level plan, not a replacement for repository-specific READMEs, approved specifications, issue backlogs, ADRs, release gates or owner decisions.
 
-This is a portfolio-level plan. Existing repository READMEs, approved specifications, issue backlogs, ADRs, release gates and owner decisions remain authoritative for each project.
+The active Konam Automation Platform programme remains Phase 1. The current backlog comprises P1-001–P1-032 plus owner-approved P1-033. P1-032 remains the mandatory Phase 1 exit gate, followed by explicit owner approval before Phase 2. Portfolio reconciliation below is a review activity, not a new backlog or a new phase.
 
 ## 2. Repository inventory and classification
 
@@ -18,27 +18,29 @@ This is a portfolio-level plan. Existing repository READMEs, approved specificat
 | Repository | Role | Planned action |
 |---|---|---|
 | `Konam-Automation-Platform/automation-business-control-centre` | Business control, governance, architecture, decision records, risk and cross-repository delivery | Maintain as the ecosystem control repository; host strategy and portfolio-level plan |
-| `Konam-Automation-Platform/workflow-gateway` | Customer-facing conversational application and external REST/OpenAPI/MCP access boundary | Preserve its existing roadmap; reconcile affected issues with the existing cross-repository contract |
+| `Konam-Automation-Platform/workflow-gateway` | Customer-facing conversational application and external REST/OpenAPI/MCP access boundary | Preserve its M0–M9 roadmap; integrate only through the Konam-owned versioned API |
 | `Konam-Automation-Platform/konam-rag-engine` | Reusable model-independent RAG/knowledge infrastructure | Conduct a focused capability, security, API and maturity review before integration |
+
+Workflow Gateway currently describes itself as a planning/foundation repository; its README states that application code and deployment have not started. Do not describe it as a running production service.
 
 ### 2.2 Platform candidates and research repositories
 
 | Repository | Current known role/status | Planned action |
 |---|---|---|
-| `JennyJoshua/universal-automation-engine` | Modular API-first automation engine; pre-release, not production-ready; README records sandbox, timeout, approval workflow and persistent history gaps | Evaluate against the existing engine-neutral adapter contract; no production adoption until gaps and conformance are independently verified |
-| `JennyJoshua/AI-Workforce-Laboratory` | Public, zero-budget GitHub-centred agent experiment; includes AI Research Factory; human approval and read-only research workflow controls | Keep as research/test environment; use synthetic data; transfer reviewed findings, not live credentials or customer data |
+| `JennyJoshua/universal-automation-engine` | Modular API-first automation engine; pre-release, not production-ready; documented gaps include sandboxing, hard timeout, approval workflow and persistent execution history | Evaluate against the existing engine-neutral adapter contract; no production adoption until gaps and conformance are independently verified |
+| `JennyJoshua/AI-Workforce-Laboratory` | Public, zero-budget GitHub-centred agent experiment; includes AI Research Factory | Keep as research/test environment; use synthetic data; transfer reviewed findings, not live credentials or customer data |
 
 ### 2.3 Independent products and potential platform consumers
 
 | Repository | Product role | Integration posture |
 |---|---|---|
-| `JennyJoshua/universal-software-customizer` | Independent software inspection/customization product | Potential consumer of approved model, agent and evaluation APIs; preserve its provenance, rights and isolated execution controls |
-| `JennyJoshua/png-public-services-assistant` | PNG public information assistant | Potential consumer of RAG and model services only after data policy, source governance, latency, cost and availability review; preserve existing v1.1 scope and provider constraints |
+| `JennyJoshua/universal-software-customizer` | Independent software inspection/customization product | Potential consumer of approved model, agent and evaluation APIs; preserve provenance, rights and isolated execution controls |
+| `JennyJoshua/png-public-services-assistant` | PNG public information assistant | Potential consumer of RAG and model services only after data policy, source governance, latency, cost and availability review; preserve its existing v1.1 retrieval design and provider constraints |
 | `JennyJoshua/png-materials-marketplace` | PNG goods/services marketplace | Optional future consumer for enquiry, quotation and provider workflows; do not alter current marketplace phases or production database |
 | `JennyJoshua/png-school-management-system` | Reusable school management product; Phase 0 baseline | Keep independent; any integration must pass school-data privacy, access, offline and deployment requirements |
 | `JennyJoshua/png-digital-intelligence` | Adjacent data/research and digital knowledge services venture | Treat as a potential commercial partner/customer and early service channel; do not presume it is a Konam-owned product or share client data |
 
-Other portfolio repositories—including CityHaus, SenGo, SkillProof PNG and unrelated sector applications—remain independent by default. They may later become platform customers or consumers through explicit, scoped integration proposals. The portfolio must not force all projects into one organisation, database, release train or product.
+Other portfolio repositories—including CityHaus, SenGo, SkillProof PNG and unrelated sector applications—remain independent by default. Do not force all projects into one organisation, database, release train or product.
 
 ## 3. Repository ownership rules
 
@@ -56,7 +58,7 @@ Other portfolio repositories—including CityHaus, SenGo, SkillProof PNG and unr
 |---|---|---|
 | Ecosystem strategy and portfolio governance | Automation Business Control Centre | All included projects |
 | Customer conversation and external access | Workflow Gateway | Users, external agents and approved clients |
-| Tenant identity, entitlements and platform policy | Konam Automation Platform control plane (implemented within approved Konam platform scope) | Workflow Gateway and approved products |
+| Tenant identity, entitlements and platform policy | Konam Automation Platform control plane | Workflow Gateway and approved products |
 | Capability routing | Konam Capability Router within Konam platform | Workflow Gateway and approved applications |
 | Model/provider adapters | Konam platform | Agents, gateway and approved applications |
 | Agent/task supervision | Konam platform | Workflow Gateway and approved applications |
@@ -68,114 +70,98 @@ Other portfolio repositories—including CityHaus, SenGo, SkillProof PNG and unr
 | Product-specific commerce data | Materials Marketplace | Marketplace only |
 | School records | School Management System | School product only |
 
-## 5. Implementation sequence
+## 5. Implementation sequence and existing backlog mapping
 
-### Batch 0 — Portfolio and architecture reconciliation
+### Batch 0 — Portfolio and architecture reconciliation (review activity; begin now)
 
 **Scope**
-- Record repository inventory and authoritative role.
-- Compare current Konam technical architecture with Workflow Gateway cross-repository integration specification.
-- Identify duplicate or ambiguous capability ownership.
-- Review existing issues and milestones affected by the ecosystem model.
-- Establish a dependency map and list unresolved ADRs.
-- Confirm that no project-specific scope or approval gate is being overridden.
+- Reconcile repository inventory and authoritative roles against current READMEs, approved specifications and active issues.
+- Compare the Konam technical architecture with the cross-repository integration specification and Gateway's current planning documents.
+- Identify duplicate or ambiguous ownership of identity, routing, execution, approvals, task state and audit.
+- Map the portfolio plan to existing issues; do not create duplicate backlog items.
+- Record unresolved decisions with an owner, dependency and evidence requirement.
+
+**Findings already confirmed**
+- Workflow Gateway is the customer-facing edge application; Konam owns authoritative platform identity, routing, execution, approvals, task state and audit.
+- The repositories specify no shared database; integration is through a versioned API.
+- Konam PR #38 merged the Konam-owned Gateway API contract draft 0.1 and its OpenAPI schema. P1-033 remains open; the contract's decisions are provisional and P1-018 still owns identity-provider selection.
+- Workflow Gateway's consumer proposal is explicitly superseded by the Konam-owned draft. Its database re-baseline still awaits owner review and independent cross-document consistency review.
+- The engine-neutral adapter contract exists under P1-009; Activepieces and Universal Automation Engine remain candidates, not adopted production runtimes.
+- Existing independent product scope and release controls remain authoritative.
 
 **Acceptance**
-- Every core repository has one clear role and owner.
+- Each core repository has one clear role and owner.
 - No duplicate authoritative identity, routing, execution, approval or audit system is planned.
 - All unresolved decisions are recorded with an owner and evidence requirement.
-- Existing product roadmaps remain intact.
+- Existing product roadmaps and approval gates remain intact.
 
-### Batch 1 — Core platform contract baseline
+### Batch 1 — Complete existing Phase 1 contract and architecture work
 
-**Scope**
-- Confirm the versioned Workflow Gateway-to-Konam API boundary.
-- Confirm principal, tenant/workspace and correlation semantics.
-- Define capability invocation and task-state contracts.
-- Define model adapter and execution adapter responsibilities.
-- Define policy/approval decision and audit event contracts.
-- Establish API compatibility and deprecation rules.
+This is not a new contract project. Continue the existing issue scopes:
+- P1-033 / issue #36: review and close the Konam-owned Gateway API contract draft 0.1 only after its remaining acceptance and owner decisions are satisfied.
+- P1-018 / issue #18: identity and authorisation provider/flow decision; retain ownership of identity-provider selection here.
+- P1-009–P1-016: engine-neutral adapter, workflow standards, triggers/recovery, agent architecture, tools/MCP, permissions/approval and model abstraction.
+- Reconcile the Gateway database specification's OD-5–OD-8 and its remaining owner/independent review items against the Konam API contract. No hosted schema or migration work is implied.
 
 **Acceptance**
-- Contracts are versioned, reviewed and covered by examples/schema validation.
-- Caller-supplied tenant identifiers cannot elevate authority.
-- Idempotency, errors, timeouts and asynchronous task status are specified.
-- No production endpoint or deployment is implied by contract approval.
+- Existing issue acceptance criteria are met with evidence.
+- Contract versions, identity semantics, task states, idempotency, errors, event semantics and compatibility rules agree across both repositories.
+- Caller-supplied tenant/workspace identifiers cannot elevate authority.
+- No production endpoint, deployment or database migration is implied.
 
-### Batch 2 — Execution engine and Universal Automation Engine evaluation
+### Batch 2 — Complete existing Phase 1 technology and infrastructure evaluations
 
-**Scope**
-- Compare existing execution candidates, including the current Activepieces candidate and Universal Automation Engine.
-- Map each candidate against the engine-neutral adapter specification and conformance tests.
-- Evaluate license/commercial terms, isolation, secrets, timeout, approvals, retries, persistence, observability, portability and operating cost.
-- Identify gaps and remediation estimates.
+Use existing P1-005–P1-008:
+- Compare Activepieces Community Edition, alternatives and Universal Automation Engine against the engine-neutral adapter contract.
+- Evaluate licensing, isolation, secrets, timeouts, approvals, retries, persistence, observability, portability and operating cost.
+- Distinguish documentary review from runtime evidence; do not mark a capability verified without tests.
+- Record an evidence-backed recommendation and unresolved risks. No engine adoption is implied.
 
-**Acceptance**
-- Evidence-backed comparison and recommendation.
-- No engine is selected solely because it exists or has an API.
-- Any adoption decision is recorded in an ADR and follows the required owner approval gate.
-- No paid service or production deployment without explicit approval.
+### Batch 3 — Assess shared knowledge/RAG capability
 
-### Batch 3 — Shared knowledge/RAG service assessment
-
-**Scope**
+Perform this only within approved Phase 1 scope or a separately approved issue:
 - Inspect the actual Konam RAG Engine implementation, tests and documentation.
-- Define tenant-scoped ingestion and retrieval contract.
-- Define source provenance, permissions, retention, deletion and evaluation.
-- Compare reuse requirements of the Public Services Assistant without changing its approved v1.1 retrieval design.
+- Assess tenant-scoped ingestion/retrieval, provenance, permissions, retention, deletion and evaluation.
+- Compare Public Services Assistant reuse requirements without changing its approved v1.1 retrieval design.
 
 **Acceptance**
-- Capability and security assessment based on code and tests, not README claims alone.
-- Contract and data-lifecycle decisions documented.
-- No production customer data moved or shared.
+- Assessment is based on code and tests, not README claims alone.
+- Contract and data-lifecycle decisions are documented.
+- No production customer data is moved or shared.
 - Consumer integration remains optional until quality and operational requirements pass.
 
-### Batch 4 — Integrated internal demonstrator
+### Batch 4 — Run customer discovery and pricing experiments during Phase 1
+
+Use existing P1-029–P1-031; do not wait until after a platform demonstrator:
+- Validate the three initial product hypotheses: Business Enquiry Manager, Business Administration Assistant and Sales/Follow-up Assistant.
+- Interview actual buyers about recurring problems, current workarounds, measurable value, decision authority and willingness to pay.
+- Compare existing alternatives and competitors; record why a customer would switch or stay.
+- Estimate delivery, model, hosting and support costs.
+- Select one narrow first offer only when evidence supports it.
+
+**Acceptance**
+- Evidence and interview findings are recorded in the existing issue deliverables.
+- The selected problem has a clear buyer, recurring need, measurable outcome and feasible delivery path.
+- Pricing remains a hypothesis until validated.
+- No live customer onboarding or sensitive-data processing is authorised by discovery work.
+
+### Batch 5 — Integrated internal demonstrator (requires Phase 1 exit and separate Phase 2 approval)
 
 **Scope**
 - Use synthetic data and non-production credentials.
-- Demonstrate one request through Workflow Gateway, Konam routing, an approved model adapter, a controlled tool or workflow, and a human approval checkpoint.
-- Record task correlation, status, audit and usage.
-- Demonstrate failure, retry and recovery.
+- Demonstrate one request through Workflow Gateway, Konam routing, an approved model adapter and a controlled tool/workflow, with a human approval checkpoint where applicable.
+- Record correlation, task state, audit and usage; demonstrate failure, retry and recovery.
 
 **Acceptance**
-- End-to-end test evidence.
-- Tenant isolation and authorization tests.
+- End-to-end test evidence and tenant-isolation/authorization tests.
 - No unsupported capability is silently simulated.
-- No live customer or production data.
-- No production deployment.
+- No live customer or production data and no production deployment.
 
-### Batch 5 — Pilot hardening and customer validation
+### Batch 6 — Pilot hardening and commercial beta (future, separately approved)
 
-**Scope**
-- Select a narrow recurring business problem.
-- Conduct customer discovery and secure explicit pilot participation.
-- Complete security, privacy, support, cost and reliability review.
-- Add metering, quotas, onboarding and incident handling needed for a bounded pilot.
-- Validate pricing and renewal interest.
+Select the validated narrow offer. Complete security, privacy, support, cost, reliability, quotas, metering, onboarding, incident handling and rollback planning. Require written pilot scope, customer consent, legal/privacy review where applicable and separate owner approval before live onboarding or production use.
 
-**Acceptance**
-- Written pilot scope and customer consent.
-- Measured cost per task and support effort.
-- Security and data-handling controls demonstrated.
-- Clear stop conditions and rollback plan.
-- Separate owner approval before live onboarding or production deployment.
-
-### Batch 6 — Commercial beta and distribution
-
-**Scope**
-- Developer documentation and onboarding.
-- Subscription/usage packaging.
-- Partner enablement.
-- Managed-hosted and customer-hosted operating procedures.
-- Reliability and customer-support processes.
-- Repeatable customer acquisition and retention measurement.
-
-**Acceptance**
-- Demonstrated repeat usage and renewal intent.
-- Positive or explicitly understood contribution margin.
-- Supportable operations and documented service limitations.
-- Commercial terms and pricing approved before sale.
+Commercial beta requires repeat usage, supportable operations, approved commercial terms and measured contribution economics.
 
 ## 6. Cross-repository delivery workflow
 
@@ -205,6 +191,7 @@ This plan does not authorise:
 - Paid infrastructure, subscriptions or upgrades.
 - Production deployments, destructive changes or hosted database migrations.
 - Expanding any product's approved scope.
+- Starting Phase 2 before P1-032 and explicit owner approval.
 
 ## 8. Progress reporting
 
