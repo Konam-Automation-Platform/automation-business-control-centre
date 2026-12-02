@@ -93,7 +93,7 @@ stateDiagram-v2
 ```
 
 A release requires:
-- Manifest and schema validation.
+- Manifest and schema validation; the schema requires explicit approval for external-side-effect and irreversible steps.
 - Input/output and parameter validation tests.
 - Capability and adapter compatibility evidence.
 - Security review for tools, credentials, tenant context and external side effects.
