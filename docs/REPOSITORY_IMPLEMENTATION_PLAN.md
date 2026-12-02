@@ -9,7 +9,7 @@
 
 Translate the approved Konam ecosystem strategy into a controlled repository plan. This is a portfolio-level plan, not a replacement for repository-specific READMEs, approved specifications, issue backlogs, ADRs, release gates or owner decisions.
 
-The active Konam Automation Platform programme remains Phase 1. The current backlog comprises P1-001–P1-032 plus owner-approved P1-033. P1-032 remains the mandatory Phase 1 exit gate, followed by explicit owner approval before Phase 2. Portfolio reconciliation below is a review activity, not a new backlog or a new phase.
+The active Konam Automation Platform programme remains Phase 1. The current backlog comprises P1-001–P1-032 plus owner-approved P1-033. P1-032 is the mandatory exit review and its current issue dependencies name P1-001–P1-031. P1-033 was added later; its status must be reported in the readiness evidence, but whether it is a formal prerequisite to the P1-032 exit decision remains for the owner to confirm. Phase 2 still requires explicit owner approval. Portfolio reconciliation below is a review activity, not a new backlog or a new phase.
 
 ## 2. Repository inventory and classification
 
@@ -98,7 +98,7 @@ Other portfolio repositories—including CityHaus, SenGo, SkillProof PNG and unr
 ### Batch 1 — Complete existing Phase 1 contract and architecture work
 
 This is not a new contract project. Continue the existing issue scopes:
-- P1-033 / issue #36: review and close the Konam-owned Gateway API contract draft 0.1 only after its remaining acceptance and owner decisions are satisfied.
+- P1-033 / issue #36: review and close the Konam-owned Gateway API contract draft 0.1 only after its remaining acceptance and owner decisions are satisfied. Include its status in P1-032 readiness evidence; do not silently change P1-032's formal dependency list.
 - P1-018 / issue #18: identity and authorisation provider/flow decision; retain ownership of identity-provider selection here.
 - P1-009–P1-016: engine-neutral adapter, workflow standards, triggers/recovery, agent architecture, tools/MCP, permissions/approval and model abstraction.
 - Reconcile the Gateway database specification's OD-5–OD-8 and its remaining owner/independent review items against the Konam API contract. No hosted schema or migration work is implied.
