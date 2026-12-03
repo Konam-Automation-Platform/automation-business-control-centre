@@ -1,6 +1,6 @@
 # Gateway-to-Konam Internal API Contract (Draft 0.3)
 
-> **Status: draft for owner review, revised 3 December 2026 after two independent reviews (Workflow Gateway issue #54).** Konam owns this contract. It authorises no implementation, endpoint exposure, identity-provider configuration, paid infrastructure, live data or vendor selection. The machine-readable form is [gateway-api.openapi.yaml](../schemas/gateway-api/v1/gateway-api.openapi.yaml) (OpenAPI 3.1); the prose and the schema are revised together and must always agree. **P1-033 stays open** until the corrections below are reviewed and the remaining provisional decisions are resolved.
+> **Status: draft, revised 3 December 2026 after two independent reviews (Workflow Gateway issue #54). On 3 December 2026 the owner waived a further independent review, so draft 0.3 was self-checked by its author and has not been independently re-reviewed.** Konam owns this contract. It authorises no implementation, endpoint exposure, identity-provider configuration, paid infrastructure, live data or vendor selection. The machine-readable form is [gateway-api.openapi.yaml](../schemas/gateway-api/v1/gateway-api.openapi.yaml) (OpenAPI 3.1); the prose and the schema are revised together and must always agree. **P1-033 stays open** until the corrections below are reviewed and the remaining provisional decisions are resolved.
 
 ## Review follow-up index (second independent review, 2 December 2026)
 
@@ -206,9 +206,9 @@ The full list of 77 cases is in the [test evidence record](GATEWAY_API_CONTRACT_
 - Identity provider selection and verification (P1-018); the service-credential lifecycle values and the user-token lifetime target are provisional.
 - The exposure assumption that the Konam API is unreachable from browsers must be verified at deployment.
 - Break-glass procedure design (section 10).
-- Owner decisions on the provisional values: 72-hour post-terminal idempotency retention, 90-day version overlap, 15-minute user token and service token lifetimes, 90-day service key rotation, response-time targets.
+- Provisional values (72-hour post-terminal idempotency retention, 90-day version overlap, 15-minute user and service token lifetimes, 90-day service key rotation, response-time targets): adopted as working defaults under the owner's standing delegation of technical decisions on 3 December 2026. They remain unverified against any provider or implementation and are open to change.
 - A CI validation workflow for this repository, which needs owner approval.
-- A third independent review of draft 0.3.
+- Third independent review of draft 0.3: **waived by the owner on 3 December 2026; not performed.** An independent review is still advisable before any implementation relies on this contract.
 - Legal review of retention and deletion before any customer pilot.
 
 ## 14. Non-authorisation
