@@ -301,3 +301,7 @@ The document is subject to owner review. Changes to approved scope or material a
 - [Workflow Gateway Technical Architecture](https://github.com/Konam-Automation-Platform/workflow-gateway/blob/main/docs/TECHNICAL_ARCHITECTURE.md)
 - [Workflow Gateway Routing and Orchestration Specification](https://github.com/Konam-Automation-Platform/workflow-gateway/blob/main/docs/ROUTING_AND_ORCHESTRATION_SPECIFICATION.md)
 - [Workflow Gateway External AI Agent Integration Specification](https://github.com/Konam-Automation-Platform/workflow-gateway/blob/main/docs/EXTERNAL_AI_AGENT_INTEGRATION_SPECIFICATION.md)
+
+## Addendum A: Authentication sequence and trust model (added 2 December 2026)
+
+Following the independent review recorded in Workflow Gateway issue #54 (finding B-01), the provider-neutral authentication sequence, required claims, independent service authentication, user-versus-service audit representation, token lifecycle and the rule that a caller-supplied header is not authentication are specified in section 5 of the [Gateway API Contract](GATEWAY_API_CONTRACT.md). That section is the authoritative statement of the trust model. It does not select an identity provider; open decision 1 remains open.

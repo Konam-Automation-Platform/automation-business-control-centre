@@ -1,23 +1,25 @@
 openapi: 3.1.0
 info:
   title: Konam Platform Internal API - Gateway edge clients
-  version: 0.1.0-draft
+  version: 0.3.0-draft
   summary: Konam-owned draft contract for Workflow Gateway and other approved edge clients (P1-033).
-  description: 'DRAFT 0.1 for owner review. Konam owns this contract. It was derived from the Gateway-side consumer proposal
-    and the Cross-Repository Integration Specification. It authorises no implementation, endpoint exposure, vendor selection
-    or live data. Authority rule: Konam derives the principal, workspace and permissions from validated identity and membership.
-    The X-Workspace-Ref header is a selector only. Values marked x-pending-decision are not decided; x-reserved fields are
-    not used in v1.'
+  description: 'DRAFT 0.3 for owner review, revised after two independent reviews (Workflow Gateway issue #54). Konam owns this contract. It authorises
+    no implementation, endpoint exposure, vendor selection or live data. Konam derives the principal, workspace and permissions from validated
+    identity and membership; X-Workspace-Ref is a selector only. Every call requires BOTH a valid delegated user access token and an independently
+    authenticated Gateway service credential (see the contract document, section 5). Another workspace''s resource returns 404; 403 is used only
+    where the caller may know the resource exists. Values marked x-pending-decision are not decided; x-reserved fields are not used in v1.'
 servers:
 - url: https://konam.example.invalid
   description: Placeholder. No real host exists or is implied.
 security:
 - delegatedUserToken: []
+  gatewayServiceCredential: []
 tags:
 - name: requests
 - name: approvals
 - name: capabilities
 - name: compatibility
+- name: purge
 paths:
   /v1/requests:
     post:
@@ -31,10 +33,14 @@ paths:
 
         '
       parameters:
-      - $ref: '#/components/parameters/IdempotencyKey'
-      - $ref: '#/components/parameters/WorkspaceRef'
-      - $ref: '#/components/parameters/CorrelationId'
-      - $ref: '#/components/parameters/GatewayClientVersion'
+      - &id007
+        $ref: '#/components/parameters/IdempotencyKey'
+      - &id001
+        $ref: '#/components/parameters/WorkspaceRef'
+      - &id002
+        $ref: '#/components/parameters/CorrelationId'
+      - &id003
+        $ref: '#/components/parameters/GatewayClientVersion'
       requestBody:
         required: true
         content:
@@ -45,26 +51,40 @@ paths:
         '202':
           description: Accepted for processing
           headers:
-            Konam-API-Version:
+            Konam-API-Version: &id004
               $ref: '#/components/headers/KonamApiVersion'
+            X-Correlation-Id: &id005
+              $ref: '#/components/headers/CorrelationId'
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/RequestAcknowledgement'
         '400':
-          $ref: '#/components/responses/Error'
+          $ref: '#/components/responses/BadRequest'
         '401':
-          $ref: '#/components/responses/Error'
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          $ref: '#/components/responses/Error'
+          $ref: '#/components/responses/Forbidden'
+        '404': &id008
+          $ref: '#/components/responses/NotFound'
         '409':
-          $ref: '#/components/responses/Error'
-        '429':
-          $ref: '#/components/responses/Error'
-        '503':
-          $ref: '#/components/responses/Error'
+          $ref: '#/components/responses/Conflict'
         '413':
-          $ref: '#/components/responses/Error'
+          $ref: '#/components/responses/PayloadTooLarge'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '426':
+          $ref: '#/components/responses/UpgradeRequired'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/GatewayTimeout'
   /v1/requests/{requestId}:
     get:
       tags:
@@ -72,24 +92,37 @@ paths:
       operationId: getRequest
       summary: Retrieve authoritative request state and safe result metadata
       parameters:
-      - $ref: '#/components/parameters/RequestId'
-      - $ref: '#/components/parameters/WorkspaceRef'
-      - $ref: '#/components/parameters/CorrelationId'
+      - &id006
+        $ref: '#/components/parameters/RequestId'
+      - *id001
+      - *id002
+      - *id003
       responses:
         '200':
           description: Current request state
+          headers:
+            Konam-API-Version: *id004
+            X-Correlation-Id: *id005
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/RequestStatus'
         '401':
-          $ref: '#/components/responses/Error'
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          $ref: '#/components/responses/Error'
+          $ref: '#/components/responses/Forbidden'
         '404':
-          $ref: '#/components/responses/Error'
+          $ref: '#/components/responses/NotFound'
+        '426':
+          $ref: '#/components/responses/UpgradeRequired'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
         '503':
-          $ref: '#/components/responses/Error'
+          $ref: '#/components/responses/ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/GatewayTimeout'
   /v1/requests/{requestId}/events:
     get:
       tags:
@@ -102,9 +135,10 @@ paths:
 
         '
       parameters:
-      - $ref: '#/components/parameters/RequestId'
-      - $ref: '#/components/parameters/WorkspaceRef'
-      - $ref: '#/components/parameters/CorrelationId'
+      - *id006
+      - *id001
+      - *id002
+      - *id003
       - name: after
         in: query
         description: Opaque cursor returned as next_cursor by a previous call.
@@ -121,75 +155,106 @@ paths:
         description: Default 50, maximum 200 (decided in draft 0.1).
       responses:
         '200':
-          description: A page of events
+          description: A page of events in sequence order
+          headers:
+            Konam-API-Version: *id004
+            X-Correlation-Id: *id005
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/EventPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
-          $ref: '#/components/responses/Error'
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          $ref: '#/components/responses/Error'
+          $ref: '#/components/responses/Forbidden'
         '404':
-          $ref: '#/components/responses/Error'
+          $ref: '#/components/responses/NotFound'
+        '426':
+          $ref: '#/components/responses/UpgradeRequired'
         '429':
-          $ref: '#/components/responses/Error'
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
         '503':
-          $ref: '#/components/responses/Error'
+          $ref: '#/components/responses/ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/GatewayTimeout'
   /v1/requests/{requestId}/cancel:
     post:
       tags:
       - requests
       operationId: cancelRequest
       summary: Request cancellation
-      description: 'Cancellation is a request, not a guarantee. A completed external action may not be reversible.
-
-        If the request is already terminal, the current terminal state is returned unchanged.
-
-        '
+      description: Cancellation is a request, not a guarantee; completed external actions may not be reversible. 202 means cancellation was newly
+        accepted. 200 means the request was already terminal and its unchanged terminal state is returned.
       parameters:
-      - $ref: '#/components/parameters/RequestId'
-      - $ref: '#/components/parameters/IdempotencyKey'
-      - $ref: '#/components/parameters/WorkspaceRef'
-      - $ref: '#/components/parameters/CorrelationId'
+      - *id006
+      - *id007
+      - *id001
+      - *id002
+      - *id003
       responses:
+        '200':
+          description: Already terminal; current state returned unchanged
+          headers:
+            Konam-API-Version: *id004
+            X-Correlation-Id: *id005
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RequestStatus'
         '202':
-          description: Cancellation requested or already complete
+          description: Cancellation newly accepted
+          headers:
+            Konam-API-Version: *id004
+            X-Correlation-Id: *id005
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/RequestStatus'
         '401':
-          $ref: '#/components/responses/Error'
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          $ref: '#/components/responses/Error'
+          $ref: '#/components/responses/Forbidden'
         '404':
-          $ref: '#/components/responses/Error'
+          $ref: '#/components/responses/NotFound'
         '409':
-          $ref: '#/components/responses/Error'
+          $ref: '#/components/responses/Conflict'
+        '426':
+          $ref: '#/components/responses/UpgradeRequired'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
         '503':
-          $ref: '#/components/responses/Error'
+          $ref: '#/components/responses/ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/GatewayTimeout'
   /v1/requests/{requestId}/approvals/{approvalId}/decision:
     post:
       tags:
       - approvals
       operationId: submitApprovalDecision
       summary: Submit an authenticated decision for one specific pending approval
-      description: 'Gateway forwards the user''s decision and never decides. Konam checks that the principal is
-
-        authorised to decide and that the approval is still pending and unchanged.
-
-        '
+      description: Gateway forwards the user's decision; Konam checks that the principal may decide, that the approval is still pending and that
+        binding_digest matches the immutable action, target, parameters and policy version. A mismatch or expired approval returns 409.
       parameters:
-      - $ref: '#/components/parameters/RequestId'
+      - *id006
       - name: approvalId
         in: path
         required: true
         schema:
           $ref: '#/components/schemas/OpaqueRef'
-      - $ref: '#/components/parameters/IdempotencyKey'
-      - $ref: '#/components/parameters/WorkspaceRef'
-      - $ref: '#/components/parameters/CorrelationId'
+      - *id007
+      - *id001
+      - *id002
+      - *id003
       requestBody:
         required: true
         content:
@@ -199,20 +264,35 @@ paths:
       responses:
         '200':
           description: Decision recorded; resulting request state
+          headers:
+            Konam-API-Version: *id004
+            X-Correlation-Id: *id005
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/RequestStatus'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
-          $ref: '#/components/responses/Error'
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          $ref: '#/components/responses/Error'
+          $ref: '#/components/responses/Forbidden'
         '404':
-          $ref: '#/components/responses/Error'
+          $ref: '#/components/responses/NotFound'
         '409':
-          $ref: '#/components/responses/Error'
+          $ref: '#/components/responses/Conflict'
+        '426':
+          $ref: '#/components/responses/UpgradeRequired'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
         '503':
-          $ref: '#/components/responses/Error'
+          $ref: '#/components/responses/ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/GatewayTimeout'
   /v1/capabilities:
     get:
       tags:
@@ -221,84 +301,206 @@ paths:
       summary: Permission-filtered capability summaries for UI display
       description: Display only. Listing a capability confers no authority to run it.
       parameters:
-      - $ref: '#/components/parameters/WorkspaceRef'
-      - $ref: '#/components/parameters/CorrelationId'
+      - *id001
+      - *id002
+      - *id003
       responses:
         '200':
-          description: Capability summaries
+          description: Permission-filtered capability summaries
+          headers:
+            Konam-API-Version: *id004
+            X-Correlation-Id: *id005
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/CapabilityList'
         '401':
-          $ref: '#/components/responses/Error'
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          $ref: '#/components/responses/Error'
+          $ref: '#/components/responses/Forbidden'
+        '404': *id008
+        '426':
+          $ref: '#/components/responses/UpgradeRequired'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
         '503':
-          $ref: '#/components/responses/Error'
+          $ref: '#/components/responses/ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/GatewayTimeout'
   /v1/compatibility:
     get:
       tags:
       - compatibility
       operationId: getCompatibility
       summary: Declare the supported Gateway client version range
-      security: []
+      security:
+      - gatewayServiceCredential: []
       responses:
         '200':
           description: Compatibility declaration
+          headers:
+            Konam-API-Version:
+              $ref: '#/components/headers/KonamApiVersion'
+            X-Correlation-Id:
+              $ref: '#/components/headers/CorrelationId'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/CompatibilityDeclaration'
-  /v1/requests/{requestId}/purge-context:
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/GatewayTimeout'
+      parameters:
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/GatewayClientVersion'
+      description: 'Explicit exception to the two-credential rule: this service-level operation needs only the Gateway service credential, because
+        no user context or workspace is involved. The client sends Gateway-Client-Version as on every call. An unsupported client still receives
+        200 with the supported range, so it can report the problem; it receives 426 on all other operations.'
+  /v1/purge-requests:
     post:
       tags:
-      - requests
-      operationId: purgeRequestContext
-      summary: Ask Konam to delete the stored context and result content for one request
-      description: Used when a user deletes a conversation. Konam removes request context and result content it holds, keeping
-        only minimal metadata needed for audit. Idempotent. Konam, not Gateway, is authoritative for platform audit records
-        and for what must be retained.
+      - purge
+      operationId: createPurgeRequest
+      summary: Ask Konam to delete stored context and result content for up to 100 requests
+      description: 'Purges, for each listed request: stored request context (goal, constraints, context items), result content, event payload
+        text, derived summaries and caches Konam controls. Konam keeps only minimal audit metadata: request ID, correlation ID, workspace and
+        user references, timestamps, state history, content digest and a purge record. Provider-side deletion is not promised. Deletion is asynchronous:
+        202 means accepted, not done. A replay of an already completed purge returns 200 with status completed. Konam retries failed items with
+        backoff; items that still fail leave the purge in_progress and are escalated to Konam operators. Gateway reports a deletion as complete
+        only when GET /v1/purge-requests/{purgeId} returns completed with a completed result for every request. Gateway sends one purge request
+        per conversation, listing the conversation''s linked requests.'
       parameters:
-      - $ref: '#/components/parameters/RequestId'
-      - $ref: '#/components/parameters/IdempotencyKey'
-      - $ref: '#/components/parameters/WorkspaceRef'
-      - $ref: '#/components/parameters/CorrelationId'
+      - *id007
+      - *id001
+      - *id002
+      - *id003
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PurgeRequest'
       responses:
-        '202':
-          description: Purge requested or already complete
+        '200':
+          description: Idempotent replay of a completed purge
+          headers:
+            Konam-API-Version: *id004
+            X-Correlation-Id: *id005
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PurgeAcknowledgement'
+                $ref: '#/components/schemas/PurgeStatus'
+        '202':
+          description: Purge accepted
+          headers:
+            Konam-API-Version: *id004
+            X-Correlation-Id: *id005
+            Idempotent-Replayed:
+              $ref: '#/components/headers/IdempotentReplayed'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurgeStatus'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
-          $ref: '#/components/responses/Error'
+          $ref: '#/components/responses/Unauthorized'
         '403':
-          $ref: '#/components/responses/Error'
-        '404':
-          $ref: '#/components/responses/Error'
+          $ref: '#/components/responses/Forbidden'
+        '404': *id008
         '409':
-          $ref: '#/components/responses/Error'
+          $ref: '#/components/responses/Conflict'
+        '426':
+          $ref: '#/components/responses/UpgradeRequired'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
         '503':
-          $ref: '#/components/responses/Error'
+          $ref: '#/components/responses/ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/GatewayTimeout'
+  /v1/purge-requests/{purgeId}:
+    get:
+      tags:
+      - purge
+      operationId: getPurgeRequest
+      summary: Retrieve purge progress and completion evidence
+      parameters:
+      - name: purgeId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/OpaqueRef'
+      - *id001
+      - *id002
+      - *id003
+      responses:
+        '200':
+          description: Purge status and evidence
+          headers:
+            Konam-API-Version: *id004
+            X-Correlation-Id: *id005
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurgeStatus'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '426':
+          $ref: '#/components/responses/UpgradeRequired'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+        '504':
+          $ref: '#/components/responses/GatewayTimeout'
 components:
   securitySchemes:
     delegatedUserToken:
       type: http
       scheme: bearer
-      description: 'Short-lived, audience-restricted delegated token representing the end user. The Gateway service
-
-        identity is carried separately and is kept distinct in audit records. The exact identity provider
-
-        and token-exchange flow are not selected (integration specification open decision 1).
-
-        '
+      description: 'User access token (subject = the end user), sent as Authorization: Bearer. Preferred design: a resource-specific token whose
+        audience is the Konam API only, obtained for Gateway through delegated or on-behalf-of exchange if the chosen provider supports it. Fallback
+        (current draft): a token whose audience includes both the Gateway edge API and the Konam API. Because Konam also requires the service
+        credential on every call, a user token held by a browser cannot be used directly against Konam; strict scopes, a short lifetime and keeping
+        the Konam API unreachable from browsers are additional compensating controls (contract document, section 5.8).'
+    gatewayServiceCredential:
+      type: apiKey
+      in: header
+      name: Konam-Service-Authorization
+      description: Header Konam-Service-Authorization. Its value is the literal string 'Bearer ' followed by a short-lived service access token
+        for the Gateway service client, obtained independently of the user (client credentials with private-key client authentication, or an mTLS-bound
+        token). OpenAPI HTTP bearer would use the standard Authorization header, which carries the user token, so this is modelled as an API key
+        in a custom header. A client identifier in an ordinary header is never proof of service identity.
   parameters:
     IdempotencyKey:
       name: Idempotency-Key
       in: header
       required: true
-      description: Client-generated key. The same key with different content is a conflict.
+      description: 'Required on every write. Konam atomically reserves the key before accepting consequential work, scoped to the authenticated
+        principal, the workspace, the operation and any target resource. Same key and same canonical request digest: the stored original response
+        is returned with Idempotent-Replayed: true. Same key with different content: 409 idempotency_conflict. A concurrent duplicate while the
+        first call is still processing: 409 conflict with Retry-After. A reservation never expires while its operation is non-terminal and is
+        kept for at least 72 hours after the operation reaches a terminal state (provisional), which must contain the longest client retry window.
+        After expiry the key is treated as new: a reused key starts a new operation, so clients never reuse keys.'
       schema:
         type: string
         minLength: 8
@@ -321,8 +523,8 @@ components:
     GatewayClientVersion:
       name: Gateway-Client-Version
       in: header
-      required: false
-      description: Lets Konam enforce its declared compatibility range.
+      required: true
+      description: Semantic version of the Gateway client, required on every call so Konam can enforce its declared compatibility range.
       schema:
         type: string
         maxLength: 64
@@ -334,13 +536,141 @@ components:
         $ref: '#/components/schemas/OpaqueRef'
   headers:
     KonamApiVersion:
-      description: Konam API version that served the call.
+      description: Konam API version that served the call. Returned on every response, including errors.
       schema:
         type: string
         maxLength: 64
+    CorrelationId:
+      description: Correlation ID for the call. Always returned; generated by Konam if the client did not supply one.
+      schema:
+        $ref: '#/components/schemas/OpaqueRef'
+    RetryAfter:
+      description: Seconds to wait before retrying.
+      schema:
+        type: integer
+        minimum: 0
+        maximum: 3600
+    IdempotentReplayed:
+      description: True when the response is the stored original for a replayed idempotency key.
+      schema:
+        type: boolean
+    Deprecation:
+      description: Present when the called version is deprecated.
+      schema:
+        type: string
+    Sunset:
+      description: HTTP date after which the called version may stop working (RFC 8594).
+      schema:
+        type: string
   responses:
-    Error:
-      description: Stable error envelope. Never contains stack traces, secrets or provider payloads.
+    BadRequest:
+      description: Malformed request or failed validation (validation_error).
+      headers:
+        Konam-API-Version: *id004
+        X-Correlation-Id: *id005
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    Unauthorized:
+      description: Missing or invalid user token or service credential (authentication_error).
+      headers:
+        Konam-API-Version: *id004
+        X-Correlation-Id: *id005
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    Forbidden:
+      description: Authenticated caller lacks permission for an operation on a resource whose existence they may know (authorization_error).
+      headers:
+        Konam-API-Version: *id004
+        X-Correlation-Id: *id005
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    NotFound:
+      description: Resource not found, or belongs to a workspace the caller cannot access (not_found). The two cases are indistinguishable.
+      headers:
+        Konam-API-Version: *id004
+        X-Correlation-Id: *id005
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    Conflict:
+      description: State conflict, idempotency conflict, concurrent duplicate or stale approval binding (conflict, idempotency_conflict, approval_required).
+      headers:
+        Konam-API-Version: *id004
+        X-Correlation-Id: *id005
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    PayloadTooLarge:
+      description: Request body or cumulative text limit exceeded (payload_too_large).
+      headers:
+        Konam-API-Version: *id004
+        X-Correlation-Id: *id005
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    UpgradeRequired:
+      description: Gateway client version is outside the supported range (client_version_unsupported).
+      headers:
+        Konam-API-Version: *id004
+        X-Correlation-Id: *id005
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    Unprocessable:
+      description: Well-formed request that cannot be processed, for example the capability is unavailable (capability_unavailable).
+      headers:
+        Konam-API-Version: *id004
+        X-Correlation-Id: *id005
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    TooManyRequests:
+      description: Rate limit or quota exceeded (quota_exceeded). Retry-After is returned.
+      headers:
+        Konam-API-Version: *id004
+        X-Correlation-Id: *id005
+        Retry-After:
+          $ref: '#/components/headers/RetryAfter'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    InternalError:
+      description: Unexpected Konam error (internal_error). No internals are exposed.
+      headers:
+        Konam-API-Version: *id004
+        X-Correlation-Id: *id005
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    ServiceUnavailable:
+      description: Konam is unavailable (service_unavailable). Retry-After is returned.
+      headers:
+        Konam-API-Version: *id004
+        X-Correlation-Id: *id005
+        Retry-After:
+          $ref: '#/components/headers/RetryAfter'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    GatewayTimeout:
+      description: Konam did not complete in time (timeout).
+      headers:
+        Konam-API-Version: *id004
+        X-Correlation-Id: *id005
       content:
         application/json:
           schema:
@@ -350,8 +680,9 @@ components:
       type: string
       minLength: 1
       maxLength: 128
-      pattern: ^[A-Za-z0-9._:-]+$
-      description: Opaque identifier. Compared by exact match and never parsed or given meaning.
+      pattern: ^(?!\.{1,2}$)[A-Za-z0-9._:-]{1,128}$
+      description: Opaque identifier. Compared by exact match and never parsed or given meaning. The complete values '.' and '..' are not valid
+        identifiers.
     RequestState:
       type: string
       enum:
@@ -364,7 +695,12 @@ components:
       - cancel_requested
       - cancelled
       - timed_out
-      description: Konam owns transitions. Gateway displays them and never sets them.
+      description: 'Konam owns transitions. Linearisation point: the atomic commit that increments state_version; there is one total order per
+        request. Allowed: accepted->queued|running|cancel_requested|failed|timed_out; queued->running|cancel_requested|cancelled|failed|timed_out;
+        running->awaiting_approval|succeeded|failed|cancel_requested|timed_out; awaiting_approval->running|cancel_requested|failed|cancelled|timed_out;
+        cancel_requested->cancelled|succeeded|failed|timed_out. succeeded, failed, cancelled and timed_out are terminal and immutable. cancel_requested
+        is intermediate, never terminal. If a request moves from cancel_requested to succeeded or failed, the external action had already completed
+        and cannot be undone; this is reported with cancel_outcome too_late and is never shown as cancelled.'
     SubmitRequest:
       type: object
       additionalProperties: false
@@ -372,7 +708,8 @@ components:
       - client_request_ref
       - conversation_ref
       - goal
-      description: The principal, workspace and scopes are not request fields; they come from validated identity.
+      description: 'The principal, workspace and scopes are not request fields. Limits: goal, constraints and context content combined must not
+        exceed 64,000 characters, and the whole body must not exceed 256 KiB (UTF-8); Konam enforces both and returns payload_too_large.'
       properties:
         client_request_ref:
           $ref: '#/components/schemas/OpaqueRef'
@@ -391,7 +728,7 @@ components:
             maxLength: 1000
         context:
           type: array
-          maxItems: 50
+          maxItems: 20
           description: Only the context needed for the task.
           items:
             type: object
@@ -441,13 +778,15 @@ components:
             model_preference:
               type: string
               maxLength: 128
+      x-total-text-limit-characters: 64000
     RequestAcknowledgement:
       type: object
       required:
       - request_id
       - correlation_id
       - state
-      - status_ref
+      - state_version
+      - status_path
       - created_at
       properties:
         request_id:
@@ -459,20 +798,29 @@ components:
           enum:
           - accepted
           - queued
-        status_ref:
-          type: string
-          maxLength: 512
         created_at:
           type: string
           format: date-time
+        status_path:
+          type: string
+          pattern: ^/v1/requests/(?!\.{1,2}$)[A-Za-z0-9._:-]{1,128}$
+          maxLength: 160
+          description: Relative path only. Clients resolve it against their configured Konam origin and must never follow an absolute URL or send
+            credentials to any other host.
+        state_version:
+          type: integer
+          minimum: 1
     RequestStatus:
       type: object
       required:
       - request_id
       - correlation_id
       - state
+      - state_version
+      - last_event_sequence
       - state_updated_at
       - created_at
+      - cancel_outcome
       properties:
         request_id:
           $ref: '#/components/schemas/OpaqueRef'
@@ -495,14 +843,29 @@ components:
           allOf:
           - $ref: '#/components/schemas/ErrorBody'
         pending_approval:
-          description: Present only when state is awaiting_approval.
-          allOf:
-          - $ref: '#/components/schemas/PendingApproval'
+          $ref: '#/components/schemas/PendingApproval'
         poll_after_seconds:
           type: integer
           minimum: 1
           maximum: 300
           description: Server-directed delay before the next poll. Absent once the state is terminal.
+        state_version:
+          type: integer
+          minimum: 1
+          description: Monotonic per request. Clients apply a status only if its state_version is greater than the one they hold.
+        last_event_sequence:
+          type: integer
+          minimum: 0
+          description: Highest event sequence reflected in this snapshot. Clients resume polling after this sequence.
+        cancel_outcome:
+          type: string
+          enum:
+          - not_requested
+          - requested
+          - honoured
+          - too_late
+          description: 'not_requested: no cancel received. requested: cancel accepted, not yet resolved. honoured: the request ended cancelled.
+            too_late: a cancel arrived after, or lost the race to, completion, so the request ended succeeded, failed or timed_out.'
     RequestResult:
       type: object
       required:
@@ -535,25 +898,92 @@ components:
         truncated:
           type: boolean
           default: false
-          description: True if Konam shortened the result to the limit.
+          description: True if Konam shortened the result to the 64,000-character limit.
     PendingApproval:
       type: object
+      additionalProperties: false
       required:
       - approval_id
-      - summary
+      - binding_digest
+      - action
+      - parameters
+      - data_scope
+      - external_system
+      - consequences
+      - risk_level
+      - policy_version
       - expires_at
       properties:
         approval_id:
           $ref: '#/components/schemas/OpaqueRef'
-        summary:
+        binding_digest:
           type: string
-          maxLength: 2000
+          minLength: 16
+          maxLength: 128
+          pattern: ^[A-Za-z0-9._:-]+$
+          description: Digest of the immutable action, target, parameters and policy version. The decision must echo it.
+        action:
+          type: object
+          additionalProperties: false
+          required:
+          - type
+          - target
+          properties:
+            type:
+              type: string
+              maxLength: 100
+            target:
+              type: object
+              additionalProperties: false
+              required:
+              - kind
+              - display
+              properties:
+                kind:
+                  type: string
+                  maxLength: 100
+                display:
+                  type: string
+                  maxLength: 200
+        parameters:
+          type: array
+          maxItems: 20
+          items:
+            type: object
+            additionalProperties: false
+            required:
+            - name
+            - value_display
+            properties:
+              name:
+                type: string
+                maxLength: 100
+              value_display:
+                type: string
+                maxLength: 500
+          description: Key parameters the user is approving. An empty array means the action has no parameters.
+        data_scope:
+          type: string
+          maxLength: 500
+          description: Data the action reads or changes. Use the literal value 'not_applicable' when it genuinely does not apply.
+          minLength: 1
+        external_system:
+          type: string
+          maxLength: 200
+          description: External system involved. Use the literal value 'not_applicable' when none is involved.
+          minLength: 1
+        consequences:
+          type: string
+          maxLength: 1000
         risk_level:
           type: string
           enum:
           - low
           - medium
           - high
+        policy_version:
+          type: string
+          maxLength: 64
         expires_at:
           type: string
           format: date-time
@@ -562,12 +992,18 @@ components:
       additionalProperties: false
       required:
       - decision
+      - binding_digest
       properties:
         decision:
           type: string
           enum:
           - approve
           - reject
+        binding_digest:
+          type: string
+          minLength: 16
+          maxLength: 128
+          pattern: ^[A-Za-z0-9._:-]+$
         note:
           type: string
           maxLength: 1000
@@ -583,39 +1019,21 @@ components:
         next_cursor:
           type: string
           maxLength: 512
+      description: Events are ordered by sequence within one request. Sequence is per request and starts at 1. Consumers apply events in sequence
+        order, ignore sequences already applied, and recover from a gap by re-reading the status and resuming after its last_event_sequence.
     RequestEvent:
-      type: object
-      required:
-      - event_id
-      - request_id
-      - correlation_id
-      - type
-      - sequence
-      - occurred_at
-      properties:
-        event_id:
-          $ref: '#/components/schemas/OpaqueRef'
-        request_id:
-          $ref: '#/components/schemas/OpaqueRef'
-        correlation_id:
-          $ref: '#/components/schemas/OpaqueRef'
-        type:
-          type: string
-          enum:
-          - state_changed
-          - approval_requested
-          - approval_resolved
-          - progress_note
-        sequence:
-          type: integer
-          minimum: 0
-        occurred_at:
-          type: string
-          format: date-time
-        payload:
-          type: object
-          additionalProperties: true
-          description: Minimal structured payload. No engine-specific or provider-specific identifiers.
+      oneOf:
+      - $ref: '#/components/schemas/StateChangedEvent'
+      - $ref: '#/components/schemas/ApprovalRequestedEvent'
+      - $ref: '#/components/schemas/ApprovalResolvedEvent'
+      - $ref: '#/components/schemas/ProgressNoteEvent'
+      discriminator:
+        propertyName: type
+        mapping:
+          state_changed: '#/components/schemas/StateChangedEvent'
+          approval_requested: '#/components/schemas/ApprovalRequestedEvent'
+          approval_resolved: '#/components/schemas/ApprovalResolvedEvent'
+          progress_note: '#/components/schemas/ProgressNoteEvent'
     CapabilityList:
       type: object
       required:
@@ -642,10 +1060,12 @@ components:
                 maxLength: 100
     CompatibilityDeclaration:
       type: object
+      additionalProperties: false
       required:
       - api_version
       - min_supported_gateway_client
       - max_supported_gateway_client
+      - comparison
       properties:
         api_version:
           type: string
@@ -653,6 +1073,10 @@ components:
           type: string
         max_supported_gateway_client:
           type: string
+        comparison:
+          type: string
+          const: semver
+          description: Both bounds are inclusive and compared by Semantic Versioning precedence.
     ErrorEnvelope:
       type: object
       required:
@@ -681,9 +1105,10 @@ components:
           - timeout
           - capability_unavailable
           - approval_required
+          - payload_too_large
+          - client_version_unsupported
           - service_unavailable
           - internal_error
-          - payload_too_large
         message:
           type: string
           maxLength: 1000
@@ -691,20 +1116,309 @@ components:
           type: boolean
         correlation_id:
           $ref: '#/components/schemas/OpaqueRef'
-    PurgeAcknowledgement:
+    StateChangedPayload:
       type: object
+      additionalProperties: false
       required:
+      - from_state
+      - to_state
+      - state_version
+      properties:
+        from_state: &id009
+          $ref: '#/components/schemas/RequestState'
+        to_state: *id009
+        state_version:
+          type: integer
+          minimum: 1
+    StateChangedEvent:
+      type: object
+      additionalProperties: false
+      required:
+      - event_id
       - request_id
       - correlation_id
-      - status
+      - type
+      - sequence
+      - occurred_at
+      - payload
       properties:
+        event_id:
+          $ref: '#/components/schemas/OpaqueRef'
         request_id:
           $ref: '#/components/schemas/OpaqueRef'
         correlation_id:
           $ref: '#/components/schemas/OpaqueRef'
+        type:
+          type: string
+          const: state_changed
+        sequence:
+          type: integer
+          minimum: 1
+        occurred_at:
+          type: string
+          format: date-time
+        payload:
+          $ref: '#/components/schemas/StateChangedPayload'
+    ApprovalRequestedPayload:
+      type: object
+      additionalProperties: false
+      required:
+      - approval_id
+      - expires_at
+      properties:
+        approval_id:
+          $ref: '#/components/schemas/OpaqueRef'
+        expires_at:
+          type: string
+          format: date-time
+    ApprovalRequestedEvent:
+      type: object
+      additionalProperties: false
+      required:
+      - event_id
+      - request_id
+      - correlation_id
+      - type
+      - sequence
+      - occurred_at
+      - payload
+      properties:
+        event_id:
+          $ref: '#/components/schemas/OpaqueRef'
+        request_id:
+          $ref: '#/components/schemas/OpaqueRef'
+        correlation_id:
+          $ref: '#/components/schemas/OpaqueRef'
+        type:
+          type: string
+          const: approval_requested
+        sequence:
+          type: integer
+          minimum: 1
+        occurred_at:
+          type: string
+          format: date-time
+        payload:
+          $ref: '#/components/schemas/ApprovalRequestedPayload'
+    ApprovalResolvedPayload:
+      type: object
+      additionalProperties: false
+      required:
+      - approval_id
+      - outcome
+      properties:
+        approval_id:
+          $ref: '#/components/schemas/OpaqueRef'
+        outcome:
+          type: string
+          enum:
+          - approved
+          - rejected
+          - expired
+    ApprovalResolvedEvent:
+      type: object
+      additionalProperties: false
+      required:
+      - event_id
+      - request_id
+      - correlation_id
+      - type
+      - sequence
+      - occurred_at
+      - payload
+      properties:
+        event_id:
+          $ref: '#/components/schemas/OpaqueRef'
+        request_id:
+          $ref: '#/components/schemas/OpaqueRef'
+        correlation_id:
+          $ref: '#/components/schemas/OpaqueRef'
+        type:
+          type: string
+          const: approval_resolved
+        sequence:
+          type: integer
+          minimum: 1
+        occurred_at:
+          type: string
+          format: date-time
+        payload:
+          $ref: '#/components/schemas/ApprovalResolvedPayload'
+    ProgressNotePayload:
+      type: object
+      additionalProperties: false
+      required:
+      - note
+      properties:
+        note:
+          type: string
+          maxLength: 500
+    ProgressNoteEvent:
+      type: object
+      additionalProperties: false
+      required:
+      - event_id
+      - request_id
+      - correlation_id
+      - type
+      - sequence
+      - occurred_at
+      - payload
+      properties:
+        event_id:
+          $ref: '#/components/schemas/OpaqueRef'
+        request_id:
+          $ref: '#/components/schemas/OpaqueRef'
+        correlation_id:
+          $ref: '#/components/schemas/OpaqueRef'
+        type:
+          type: string
+          const: progress_note
+        sequence:
+          type: integer
+          minimum: 1
+        occurred_at:
+          type: string
+          format: date-time
+        payload:
+          $ref: '#/components/schemas/ProgressNotePayload'
+    PurgeRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - request_ids
+      - reason
+      properties:
+        request_ids:
+          type: array
+          minItems: 1
+          maxItems: 100
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/OpaqueRef'
+        reason:
+          type: string
+          enum:
+          - user_deleted_conversation
+          - retention_expiry
+          - workspace_closure
+    PurgeStatus:
+      type: object
+      additionalProperties: false
+      required:
+      - purge_id
+      - status
+      - created_at
+      - updated_at
+      - results
+      properties:
+        purge_id:
+          $ref: '#/components/schemas/OpaqueRef'
         status:
           type: string
           enum:
-          - purge_requested
-          - purged
-          - nothing_to_purge
+          - accepted
+          - in_progress
+          - completed
+          - failed
+          description: accepted and in_progress mean deletion is not complete. Only completed, with per-request results, is proof of deletion.
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        completed_at:
+          type: string
+          format: date-time
+        results:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+            - request_id
+            - status
+            properties:
+              request_id:
+                $ref: '#/components/schemas/OpaqueRef'
+              status:
+                type: string
+                enum:
+                - pending
+                - completed
+                - not_found
+                - failed
+              attempts:
+                type: integer
+                minimum: 0
+        evidence:
+          type: object
+          additionalProperties: false
+          properties:
+            cleared:
+              type: array
+              items:
+                type: string
+                enum:
+                - request_context
+                - result_content
+                - event_payloads
+                - derived_summaries
+                - caches
+            retained_metadata:
+              type: array
+              items:
+                type: string
+                enum:
+                - request_id
+                - correlation_id
+                - workspace_ref
+                - user_ref
+                - timestamps
+                - state_history
+                - content_digest
+                - purge_record
+      allOf:
+      - if:
+          properties:
+            status:
+              const: completed
+          required:
+          - status
+        then:
+          required:
+          - completed_at
+          - evidence
+          properties:
+            results:
+              minItems: 1
+              items:
+                properties:
+                  status:
+                    enum:
+                    - completed
+                    - not_found
+            evidence:
+              required:
+              - cleared
+              - retained_metadata
+      - if:
+          properties:
+            status:
+              const: failed
+          required:
+          - status
+        then:
+          properties:
+            results:
+              contains:
+                properties:
+                  status:
+                    const: failed
+                required:
+                - status
+              minContains: 1
+      description: A purge is complete only when status is completed. Then completed_at and evidence are required and every per-request result
+        is completed or not_found. not_found is a successful no-op (the request does not exist in the caller's workspace, was already purged,
+        or is masked) and counts as a terminal success.
