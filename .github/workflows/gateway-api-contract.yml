@@ -1,0 +1,43 @@
+name: Gateway API contract checks
+
+# Validates schemas/gateway-api and runs the documented contract checks.
+# No secrets, no deployment, no network calls beyond installing the pinned packages.
+on:
+  pull_request:
+    paths:
+      - 'schemas/gateway-api/**'
+      - 'docs/GATEWAY_API_CONTRACT*.md'
+      - '.github/workflows/gateway-api-contract.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'schemas/gateway-api/**'
+      - 'docs/GATEWAY_API_CONTRACT*.md'
+      - '.github/workflows/gateway-api-contract.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gateway-api-contract-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contract-checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      # Actions are pinned to full commit SHAs (checkout v7.0.1, setup-python v7.1.0).
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Install pinned dependencies
+        run: python -m pip install --disable-pip-version-check -r schemas/gateway-api/v1/tests/requirements.txt
+      - name: Run contract checks
+        run: python schemas/gateway-api/v1/tests/run_contract_checks.py
