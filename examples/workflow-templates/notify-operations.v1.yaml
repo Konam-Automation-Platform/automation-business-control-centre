@@ -1,0 +1,53 @@
+schemaVersion: "1.0"
+templateId: operations.daily-summary-notification
+name: Daily Operations Summary Notification
+version: 1.0.0
+description: >
+  Non-production example that accepts a synthetic summary and routes it
+  to an approved notification capability. It does not connect to a live
+  messaging provider or contain tenant credentials.
+category: reporting
+compatibility:
+  adapterApiRange: ">=1.0.0 <2.0.0"
+  requiredCapabilities:
+    - notifications.send-approved-message
+inputs:
+  - name: summary
+    type: string
+    required: true
+    description: Synthetic summary text supplied by an authorised caller.
+    maxLength: 4000
+    sensitivity: internal
+outputs:
+  - name: deliveryReference
+    type: string
+    required: true
+    description: Opaque reference returned by the notification capability.
+    maxLength: 128
+    sensitivity: internal
+parameters:
+  - name: channelLabel
+    type: string
+    description: Display-only logical channel label; not a provider destination.
+    allowedValues:
+      - operations-demo
+      - owner-demo
+secretReferences: []
+environment:
+  allowedKeys: []
+execution:
+  steps:
+    - stepId: send-summary
+      capability: notifications.send-approved-message
+      sideEffectClass: external-side-effect
+      approvalRequired: true
+  timeoutSeconds: 30
+  retryPolicy:
+    maxAttempts: 1
+    retryOnlyIfIdempotent: true
+lifecycle:
+  state: draft
+governance:
+  owner: konam-platform
+  riskClass: moderate
+  approvalPolicy: approval-for-external-effects

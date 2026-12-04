@@ -1,0 +1,193 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://konam.example/schemas/workflow-template/v1/workflow-template.schema.json",
+  "title": "Konam Workflow Template Manifest v1",
+  "description": "Engine-neutral, tenant-neutral manifest for a reviewed reusable workflow template. This schema does not authorise execution.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "templateId",
+    "name",
+    "version",
+    "description",
+    "category",
+    "compatibility",
+    "inputs",
+    "outputs",
+    "environment",
+    "execution",
+    "lifecycle",
+    "governance"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "templateId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(\\.[a-z0-9-]+)+$",
+      "maxLength": 128
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "category": {
+      "type": "string",
+      "enum": ["communications", "data-processing", "business-operations", "customer-support", "reporting", "integration"]
+    },
+    "compatibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["adapterApiRange", "requiredCapabilities"],
+      "properties": {
+        "adapterApiRange": {"type": "string", "minLength": 1, "maxLength": 64},
+        "requiredCapabilities": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"type": "string", "pattern": "^[a-z][a-z0-9._-]{1,63}$"}
+        }
+      }
+    },
+    "inputs": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/field"},
+      "maxItems": 100
+    },
+    "outputs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/field"},
+      "maxItems": 100
+    },
+    "parameters": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/parameter"},
+      "maxItems": 100
+    },
+    "secretReferences": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^[a-z][a-z0-9._-]{1,63}$"}
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["allowedKeys"],
+      "properties": {
+        "allowedKeys": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"type": "string", "pattern": "^[A-Z][A-Z0-9_]{1,63}$"}
+        }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["steps", "timeoutSeconds", "retryPolicy"],
+      "properties": {
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["stepId", "capability", "sideEffectClass"],
+            "properties": {
+              "stepId": {"type": "string", "pattern": "^[a-z][a-z0-9-]{1,63}$"},
+              "capability": {"type": "string", "pattern": "^[a-z][a-z0-9._-]{1,63}$"},
+              "sideEffectClass": {"type": "string", "enum": ["read-only", "reversible", "external-side-effect", "irreversible"]},
+              "approvalRequired": {"type": "boolean", "default": false}
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "sideEffectClass": {"enum": ["external-side-effect", "irreversible"]}
+                  },
+                  "required": ["sideEffectClass"]
+                },
+                "then": {
+                  "properties": {
+                    "approvalRequired": {"const": true}
+                  },
+                  "required": ["approvalRequired"]
+                }
+              }
+            ]
+          },
+          "maxItems": 100
+        },
+        "timeoutSeconds": {"type": "integer", "minimum": 1, "maximum": 86400},
+        "retryPolicy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["maxAttempts", "retryOnlyIfIdempotent"],
+          "properties": {
+            "maxAttempts": {"type": "integer", "minimum": 0, "maximum": 10},
+            "retryOnlyIfIdempotent": {"const": true}
+          }
+        }
+      }
+    },
+    "lifecycle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state"],
+      "properties": {
+        "state": {"type": "string", "enum": ["draft", "review", "validated", "published", "deprecated", "retired"]}
+      }
+    },
+    "governance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["owner", "riskClass", "approvalPolicy"],
+      "properties": {
+        "owner": {"type": "string", "minLength": 1, "maxLength": 128},
+        "riskClass": {"type": "string", "enum": ["low", "moderate", "high", "critical"]},
+        "approvalPolicy": {"type": "string", "enum": ["none-for-declared-safe-steps", "approval-for-external-effects", "approval-before-every-run"]}
+      }
+    }
+  },
+  "$defs": {
+    "field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "type", "required", "description"],
+      "properties": {
+        "name": {"type": "string", "pattern": "^[a-z][a-zA-Z0-9_]{0,63}$"},
+        "type": {"type": "string", "enum": ["string", "integer", "number", "boolean", "object", "array"]},
+        "required": {"type": "boolean"},
+        "description": {"type": "string", "minLength": 1, "maxLength": 500},
+        "maxLength": {"type": "integer", "minimum": 1, "maximum": 65536},
+        "sensitivity": {"type": "string", "enum": ["public", "internal", "confidential", "restricted"]}
+      }
+    },
+    "parameter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "type", "description"],
+      "properties": {
+        "name": {"type": "string", "pattern": "^[a-z][a-zA-Z0-9_]{0,63}$"},
+        "type": {"type": "string", "enum": ["string", "integer", "number", "boolean"]},
+        "description": {"type": "string", "minLength": 1, "maxLength": 500},
+        "default": {},
+        "allowedValues": {"type": "array", "maxItems": 100},
+        "minimum": {"type": "number"},
+        "maximum": {"type": "number"}
+      }
+    }
+  }
+}
