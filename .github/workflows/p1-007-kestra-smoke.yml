@@ -1,0 +1,75 @@
+name: P1-007 Kestra OSS runtime smoke test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  kestra-oss-smoke:
+    name: Pinned Kestra OSS startup and health
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Pull and start pinned Kestra OSS container
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker pull kestra/kestra:v2.0.14-slim
+          docker run -d --name kestra-evaluation \
+            --publish 127.0.0.1:8080:8080 \
+            --publish 127.0.0.1:8081:8081 \
+            --user=root \
+            kestra/kestra:v2.0.14-slim server local
+
+      - name: Wait for application and management health endpoints
+        shell: bash
+        run: |
+          set -euo pipefail
+          healthy=false
+          for attempt in $(seq 1 90); do
+            if curl --connect-timeout 3 --max-time 5 -fsS http://127.0.0.1:8080/ping | grep -qi pong \
+              && curl --connect-timeout 3 --max-time 5 -fsS http://127.0.0.1:8081/health -o /tmp/kestra-health.json; then
+              healthy=true
+              break
+            fi
+            sleep 5
+          done
+          if [ "$healthy" != true ]; then
+            echo "Kestra did not become healthy within 7.5 minutes."
+            cat /tmp/kestra-health.json 2>/dev/null || true
+            exit 1
+          fi
+          cat /tmp/kestra-health.json
+          curl --connect-timeout 3 --max-time 5 -fsS http://127.0.0.1:8081/version | tee /tmp/kestra-version.json
+          grep -q '2.0.14' /tmp/kestra-version.json
+
+      - name: Restart container and verify recovery
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker restart kestra-evaluation
+          healthy=false
+          for attempt in $(seq 1 60); do
+            if curl --connect-timeout 3 --max-time 5 -fsS http://127.0.0.1:8080/ping | grep -qi pong \
+              && curl --connect-timeout 3 --max-time 5 -fsS http://127.0.0.1:8081/health >/tmp/kestra-health-after-restart.json; then
+              healthy=true
+              break
+            fi
+            sleep 3
+          done
+          if [ "$healthy" != true ]; then
+            echo "Kestra did not recover after container restart."
+            docker logs --tail=150 kestra-evaluation || true
+            exit 1
+          fi
+          cat /tmp/kestra-health-after-restart.json
+          echo "P1-007 Kestra OSS startup/health/restart checks passed."
+
+      - name: Capture diagnostics and remove ephemeral container
+        if: always()
+        shell: bash
+        run: |
+          docker logs --tail=150 kestra-evaluation || true
+          docker rm --force kestra-evaluation || true
