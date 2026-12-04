@@ -414,3 +414,34 @@ This report provides:
 Official provider documentation reviewed on 2026-11-25 is linked throughout this report. Free-tier limits, pricing, feature availability and minimum requirements can change; re-check before implementation. Where exact costs are not fixed or workload-dependent, this report records a cost trigger rather than inventing an estimate.
 
 This report is a documentary feasibility assessment. It is not a performance benchmark, security certification, legal opinion, provider commitment or production-readiness approval.
+
+
+---
+
+## 2026-12-02 independent free-tier and execution-capacity refresh
+
+This addendum clarifies the implications of current official provider documentation reviewed on 2026-12-02.
+
+### Render Free
+
+Render explicitly says Free instances are intended for testing, hobby projects and previews, not production applications. Current documentation states that Free web services can restart at any time, cannot use persistent disks, cannot scale beyond one instance and do not support one-off jobs. Free Postgres is limited to 1 GB, expires 30 days after creation, and has no backups or managed connection pooling. Sources: https://render.com/docs/free
+
+**Decision:** Retain Render Free for previews only. Do not use it as a durable workflow worker, persistent queue, or production system-of-record database.
+
+### Supabase Free
+
+Current official pricing lists a 500 MB database limit per project, 5 GB egress, no automatic backups and no point-in-time recovery on Free. Supabase's current pause FAQ says a Free project with too little database activity over a week can be paused. Sources: https://supabase.com/pricing and https://supabase.com/kb/faqs/platform/free-project-pausing
+
+**Decision:** Suitable for prototypes and synthetic-data evaluation. Do not treat it as the sole production persistence/recovery layer for customer-critical automation.
+
+### Execution-engine capacity
+
+The Activepieces Docker Compose guide documents an application, worker, PostgreSQL and Redis topology and a 2 vCPU / 4 GB RAM quick-start baseline. This is a minimum starting point, not a production sizing guarantee. Source: https://www.activepieces.com/docs/install/options/docker-compose
+
+**Decision:** A permanent Activepieces deployment does not fit the assumptions of a tiny, sleeping free web service. Use the ephemeral GitHub Actions smoke test for startup/health validation; any later persistent runtime prototype requires a separately approved environment and measured resource budget.
+
+### Infrastructure gate
+
+No provider, region, paid plan, production topology or customer data path is selected by this refresh. Before production, the owner must approve a costed design covering durable compute, database backups and restore, queue persistence, secrets/key custody, monitoring, tenant isolation, data residency, RPO/RTO and operational ownership.
+
+**Status unchanged:** P1-008 remains OPEN. This is a documentary feasibility refresh, not a deployment, quote, security certification or production approval.

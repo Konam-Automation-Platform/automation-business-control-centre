@@ -254,3 +254,25 @@ No purchase, paid subscription, production deployment, migration or final engine
 Official vendor sources reviewed on 2026-11-25 are linked in the candidate sections above. Licence pages, pricing and feature matrices can change; re-check them against the exact release and deployment model before implementation.
 
 This report is documentary research. It is not a source-code audit, security assessment, performance benchmark, legal opinion or production approval.
+
+
+---
+
+## 2026-12-02 independent evidence refresh
+
+This addendum refreshes selected licence and product claims against current official sources. It does not replace the full comparison above.
+
+### Confirmed licence and product boundaries
+
+- **n8n:** Its official licence FAQ was updated 6 October 2026. It states that an agency may build and operate workflows for clients on its own instance under the stated conditions, provided clients cannot access the editor or change workflow logic. Hosting n8n as a service, white-labelling it, or allowing customers to build/configure workflows (including through a product UI, API, MCP or AI agent) requires a commercial licence. Treat the exact Konam customer journey as a vendor-confirmation item. Source: https://support.n8n.io/article/can-i-use-your-license-for-my-use-case
+- **Node-RED:** Core is Apache 2.0, but its official security guidance states that the Admin API is accessible to anyone with network access if authentication is not configured. This is a material deployment-hardening requirement; licence permissiveness must not be mistaken for secure multi-tenant readiness. Sources: https://nodered.org/about/license/ and https://nodered.org/docs/security
+- **Kestra:** Its official overview states that the engine is Apache 2.0 and documents a control-plane/worker architecture, PostgreSQL or MySQL options for the open-source edition, event/schedule triggers and execution observability. Its Enterprise documentation lists advanced tenant isolation, SSO/RBAC, worker isolation/groups and audit features as Enterprise capabilities. Sources: https://kestra.io/overview and https://kestra.io/docs/enterprise/overview/enterprise-edition
+- **Activepieces:** The core/Enterprise licence split remains as documented in the existing P1-006 assessment. No written vendor clarification has been received in this review, so managed multi-customer CE use remains unresolved. Source: https://www.activepieces.com/docs/about/license
+
+### Updated recommendation
+
+Keep the execution plane engine-neutral. Continue the Activepieces CE smoke test only as an ephemeral, synthetic-data evaluation. Add Kestra OSS as the leading alternative for a comparative runtime proof of concept. Keep n8n conditional on the exact SUL use case and keep Node-RED as a specialist lightweight/event-driven option. Do not build a complete custom execution engine at this stage.
+
+The first comparative proof of concept should measure the same synthetic workflow against Activepieces and Kestra: API create/trigger/status, webhook authentication and replay, retry after side effects, worker restart, concurrency/resource use, credential isolation, cross-tenant negative tests, backup/restore and upgrade/rollback. No live customer data or paid trials.
+
+**Status unchanged:** P1-007 remains OPEN. This is documentary evidence, not a runtime benchmark, legal opinion or engine selection.
