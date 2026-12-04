@@ -85,6 +85,24 @@ The following tests require a controlled Docker-capable environment and an exact
 11. Create two synthetic tenants in the proposed Konam control-plane/adapter design; attempt cross-tenant access through every API, flow, log, connection and storage path. Do not assume CE Projects are available for this test; record whether isolation is enforced by Konam or by separate runtime instances.
 12. Test upgrade and rollback from one pinned release to the next.
 
+## 6.1 Reproducible GitHub Actions smoke harness
+
+A manual-only, ephemeral GitHub Actions smoke harness is proposed in [P1-005 workflow](../.github/workflows/p1-005-activepieces-smoke.yml).
+
+- It pins Activepieces CE 0.94.0 to the published linux/amd64 image digest.
+- It creates random test-only API, encryption, JWT and PostgreSQL credentials at runtime; no secrets are committed or stored as repository secrets.
+- It starts one app, one worker, PostgreSQL and Redis on an ephemeral GitHub-hosted runner.
+- It checks the documented health endpoint, PostgreSQL readiness, Redis readiness, worker process state and worker restart recovery.
+- It disables telemetry and tool-search, uses no customer data, does not create a flow or execute user-supplied code, and destroys all containers and volumes after the run. The app is reachable only on the ephemeral runner's loopback interface.
+- It is triggered manually only; it does not run on pull requests and does not expose a public endpoint.
+
+The upstream self-hosting guide specifies Docker Compose v2 and a minimum 2 vCPU / 4 GB RAM baseline, and documents the four-container app/worker/PostgreSQL/Redis topology and `/api/v1/health` check. The official 0.94.0 release and container package were published in late November 2026. Sources:
+- https://www.activepieces.com/docs/install/options/docker-compose
+- https://github.com/activepieces/activepieces/releases/tag/0.94.0
+- https://github.com/activepieces/activepieces/pkgs/container/activepieces
+
+**Status:** Workflow prepared for owner review; not yet executed. It is only a startup/health/restart smoke test. It does not replace the full runtime, API, webhook, retry/side-effect, load, backup/restore, upgrade or tenant-isolation test plan in section 6. P1-005 remains open until the workflow is run and the remaining tests have reproducible evidence.
+
 ## 7. Preliminary recommendation
 
 **Conditional GO for a non-production technical prototype; NO-GO for production or commercial engine commitment at this stage.**
