@@ -1,6 +1,6 @@
 # Gateway API Contract: Test Evidence Record (3 December 2026)
 
-> **Manual evidence, not CI.** These cases were run by Claude in an ad hoc environment against `schemas/gateway-api/v1/gateway-api.openapi.yaml` at draft 0.3. They are **not** automated tests in continuous integration (none exist in this repository) and **not** runtime integration tests (no implementation exists). Class 2 cases run against a small reference model written from the contract's prose, so they show the documented rules are precise, not that any implementation obeys them. The script is not committed (P1-033 authorises documentation only).
+> **First recorded as manual evidence on 3 December 2026; the same 77 cases now also run in CI** (workflow *Gateway API contract checks*, added 4 December 2026; first run: https://github.com/Konam-Automation-Platform/automation-business-control-centre/actions/runs/47313474520). The manual run was by Claude in an ad hoc environment against `schemas/gateway-api/v1/gateway-api.openapi.yaml` at draft 0.3. They are **not** automated tests in continuous integration (none exist in this repository) and **not** runtime integration tests (no implementation exists). Class 2 cases run against a small reference model written from the contract's prose, so they show the documented rules are precise, not that any implementation obeys them. The script is not committed (P1-033 authorises documentation only).
 
 | # | Class | Expectation | Result | Case |
 |---|---|---|---|---|
