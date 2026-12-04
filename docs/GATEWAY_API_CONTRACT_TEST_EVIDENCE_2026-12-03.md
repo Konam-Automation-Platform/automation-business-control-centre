@@ -84,4 +84,4 @@
 
 **Totals:** 77 cases, 77 behaved as expected. By class: 1 schema = 45, 1 structure = 13, 2 rule model = 19.
 
-**CI status at the time:** zero workflows defined in either repository; zero check runs on the heads of Gateway PRs #55 and #56 and Konam PR #40 when checked on 3 December 2026 (heads move with each commit, so re-check before any merge).
+**CI status on 3 December (superseded on 4 December 2026: the workflow now exists and its first run passed all 77 cases):** zero workflows defined in either repository; zero check runs on the heads of Gateway PRs #55 and #56 and Konam PR #40 when checked on 3 December 2026 (heads move with each commit, so re-check before any merge).
