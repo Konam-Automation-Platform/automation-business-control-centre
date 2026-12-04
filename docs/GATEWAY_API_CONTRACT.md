@@ -186,13 +186,13 @@ All provisional, made by Claude under the owner's standing delegation of technic
 
 **Approach.** The OpenAPI file is validated in continuous integration once the owner approves a Konam workflow. Konam verifies the provider against the schema; Gateway runs consumer tests against a stub. Tooling is chosen in an implementation decision record.
 
-**Evidence is recorded in four separate classes, and only the first two exist.**
+**Evidence is recorded in four separate classes. Classes 1 and 2 now run automatically in CI; classes 3 (beyond those checks) and 4 do not exist.**
 
 | Class | What it shows | Status on 3 December 2026 |
 |---|---|---|
-| 1. Schema and structure tests (manual) | The OpenAPI validates; 58 cases accept or reject examples as documented; structural checks on security, 404/403, headers, idempotency and compatibility | **Run manually: 58 of 58 as expected** |
-| 2. Reference-model tests of the documented rules (manual) | Size limits including the cumulative cap, transition and cancellation races, and idempotency, run against a small reference model written from this document. This tests that the rules are precise and consistent, **not that any implementation obeys them** | **Run manually: 19 of 19 as expected** |
-| 3. Automated tests in continuous integration | The same checks, repeatable on every change | **None exist.** Neither repository defines a workflow, and all three current PR heads have zero check runs (checked on 3 December 2026 for Gateway PRs #55 and #56 and Konam PR #40; re-check on the final heads before any merge) |
+| 1. Schema and structure tests (manual) | The OpenAPI validates; 58 cases accept or reject examples as documented; structural checks on security, 404/403, headers, idempotency and compatibility | **58 of 58 as expected, manually on 3 December and automatically in CI on 4 December** |
+| 2. Reference-model tests of the documented rules (manual) | Size limits including the cumulative cap, transition and cancellation races, and idempotency, run against a small reference model written from this document. This tests that the rules are precise and consistent, **not that any implementation obeys them** | **19 of 19 as expected, manually on 3 December and automatically in CI on 4 December** |
+| 3. Automated checks in continuous integration | The class 1 and 2 checks, repeatable on every change | **Exists since 4 December 2026.** The workflow *Gateway API contract checks* was added in PR #45 (owner-approved). Its first run [passed all 77 cases](https://github.com/Konam-Automation-Platform/automation-business-control-centre/actions/runs/47313474520). Before that run, neither repository defined a workflow and the earlier PR heads had zero check runs. The workflow does not test implementations, providers or runtime behaviour |
 | 4. Runtime integration tests | Authentication against a real provider, cross-workspace masking, concurrency of reservations, deletion behaviour | **None.** No implementation exists |
 
 The full list of 77 cases is in the [test evidence record](GATEWAY_API_CONTRACT_TEST_EVIDENCE_2026-12-03.md). The runs used an ad hoc environment and **no script is committed**, because P1-033 authorises documentation only. Adding a repeatable validation workflow to this repository needs the owner's explicit approval, because this repository has not yet had a workflow approved.
@@ -207,7 +207,7 @@ The full list of 77 cases is in the [test evidence record](GATEWAY_API_CONTRACT_
 - The exposure assumption that the Konam API is unreachable from browsers must be verified at deployment.
 - Break-glass procedure design (section 10).
 - Provisional values (72-hour post-terminal idempotency retention, 90-day version overlap, 15-minute user and service token lifetimes, 90-day service key rotation, response-time targets): adopted as working defaults under the owner's standing delegation of technical decisions on 3 December 2026. They remain unverified against any provider or implementation and are open to change.
-- A CI validation workflow for this repository, which needs owner approval.
+- CI validation workflow: **added** (PR #45, owner-approved). Whether to make that check **required** on `main` is a separate owner decision.
 - Third independent review of draft 0.3: **waived by the owner on 3 December 2026; not performed.** An independent review is still advisable before any implementation relies on this contract.
 - Legal review of retention and deletion before any customer pilot.
 
