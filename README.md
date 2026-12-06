@@ -31,7 +31,7 @@ Phase 1 covers governance, technical and licensing validation, architecture, aut
 
 Phase 1 does **not** authorise full portal implementation, production deployment, live customer onboarding, paid infrastructure, production database migrations, marketplace and payment processing, or a commercial commitment to an unvalidated automation engine.
 
-The 32 approved Phase 1 issues are identified P1-001 through P1-032. Their actual GitHub issue numbers are authoritative after import.
+The 32 approved Phase 1 issues are identified P1-001 through P1-032, plus P1-033 (Gateway-to-Konam Internal API Contract), a scope addition approved by the owner on 28 November 2026. Their actual GitHub issue numbers are authoritative after import.
 
 ## Approval gates
 - Explicit owner approval is required before protected merges, production deployments, destructive actions, paid services/upgrades, material scope changes and hosted database migrations.
