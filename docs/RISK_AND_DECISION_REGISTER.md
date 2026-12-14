@@ -24,6 +24,7 @@
 | R-010 | Initial product scope becomes too broad before validation. | Medium | High | Shared framework first, explicit MVP boundaries and P1-032 exit gate. | Product / P1-025–P1-028 | Monitoring |
 | R-011 | Inadequate backup or restore capability causes prolonged outage or data loss. | Medium | Critical | Define RPO/RTO, backup security, restore tests and customer-hosted responsibilities. | Operations / P1-024 | Open |
 | R-012 | Privacy, consumer, messaging or AI regulatory requirements differ across markets. | Medium | High | Identify jurisdiction-specific questions during validation and obtain local legal review before launch. | Owner / P1-029, P1-030 | Open |
+| R-013 | Concurrent workers or uncertain provider retries create conflicting or duplicate external mutations if ownership, fencing and reconciliation are not enforced end-to-end. | Medium | Critical | Transactional guards, monotonic fencing, adapter-only credentials, durable outbox, UNKNOWN quarantine, least-privilege DB roles, bypass inventory and concurrency/failure-injection tests. See docs/resource-lease-service/. | Architecture / proposed ADR-017 | Open |
 
 ## Initial decision register
 
@@ -57,3 +58,6 @@ P1-008 documentary findings are recorded in [Infrastructure Feasibility Assessme
 - No provider, region, paid plan, RPO/RTO, production deployment or customer-hosted package has been approved.
 
 Reassess these risks after workload benchmarking, data-residency review and P1-024 backup/recovery design.
+
+
+| D-007 | How should concurrent workers coordinate protected external mutations? | Proposed transactional PostgreSQL resource lease service; Activepieces Tables are audit-only. | Complete SQL/API review, provider failure model and concurrency/security tests before implementation approval. See [Resource Lease Service](resource-lease-service/README.md). |

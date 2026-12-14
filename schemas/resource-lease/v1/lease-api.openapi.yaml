@@ -1,0 +1,879 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Konam Resource Lease API",
+    "version": "0.3.0-review",
+    "description": "Draft internal contract only; no service is deployed. Mutations remain subject to Konam governance, scoped permissions, approvals and global stop."
+  },
+  "servers": [
+    {
+      "url": "https://lease-api.invalid",
+      "description": "Placeholder only."
+    }
+  ],
+  "security": [
+    {
+      "workloadBearer": []
+    }
+  ],
+  "paths": {
+    "/v1/leases/acquire": {
+      "post": {
+        "operationId": "acquireLease",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "$ref": "#/components/parameters/CorrelationId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcquireLeaseRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Lease acquired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Lease"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/PolicyDenied"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/v1/leases/{lease_id}/heartbeat": {
+      "post": {
+        "operationId": "heartbeatLease",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LeaseId"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LeaseProof"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Liveness recorded; expiry unchanged",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Lease"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/v1/leases/{lease_id}/renew": {
+      "post": {
+        "operationId": "renewLease",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LeaseId"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenewLeaseRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Lease renewed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Lease"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/v1/leases/{lease_id}/release": {
+      "post": {
+        "operationId": "releaseLease",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LeaseId"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LeaseProof"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Lease released",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Lease"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/v1/leases/{lease_id}": {
+      "get": {
+        "operationId": "getLease",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LeaseId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lease details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Lease"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/v1/resources": {
+      "get": {
+        "operationId": "getResourceGuard",
+        "parameters": [
+          {
+            "name": "resource_key",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Guard state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceGuard"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/v1/operations": {
+      "post": {
+        "operationId": "submitProtectedOperation",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          },
+          {
+            "$ref": "#/components/parameters/CorrelationId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OperationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Durably accepted; not necessarily dispatched",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Operation"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/PolicyDenied"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/v1/reconciliation/decisions": {
+      "post": {
+        "operationId": "recordReconciliationDecision",
+        "security": [
+          {
+            "reconcilerBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReconcileRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Reconciliation decision recorded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Lease"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          }
+        }
+      }
+    },
+    "/v1/operations/{operation_id}/verification": {
+      "post": {
+        "operationId": "verifyProviderOperation",
+        "security": [
+          {
+            "providerAdapterBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "operation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "provider_request_id",
+                  "observed_state",
+                  "evidence_reference"
+                ],
+                "properties": {
+                  "provider_request_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "observed_state": {
+                    "type": "string",
+                    "enum": [
+                      "APPLIED",
+                      "NOT_APPLIED",
+                      "INDETERMINATE"
+                    ]
+                  },
+                  "evidence_reference": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1024
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Provider observation recorded for reconciliation"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          }
+        }
+      }
+    },
+    "/v1/operations/{operation_id}": {
+      "get": {
+        "operationId": "getOperation",
+        "parameters": [
+          {
+            "name": "operation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operation state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Operation"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "workloadBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Proposed short-lived workload identity; issuer/audience unselected."
+      },
+      "reconcilerBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Separate restricted reconciler identity."
+      },
+      "providerAdapterBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Separate provider-adapter identity; not for ordinary workers."
+      }
+    },
+    "parameters": {
+      "IdempotencyKey": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 200
+        }
+      },
+      "CorrelationId": {
+        "name": "X-Correlation-Id",
+        "in": "header",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "maxLength": 128
+        }
+      },
+      "LeaseId": {
+        "name": "lease_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    },
+    "responses": {
+      "Conflict": {
+        "description": "Ownership/state/idempotency conflict",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "PolicyDenied": {
+        "description": "Governance/allowlist/permission denied",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Unavailable": {
+        "description": "Control plane unavailable; fail closed",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "Restricted service identity or scope absent",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Resource not found or not visible",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "AcquireLeaseRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "resource_key",
+          "repository",
+          "project",
+          "task_id",
+          "execution_id",
+          "worker_run_id",
+          "requested_ttl_seconds"
+        ],
+        "properties": {
+          "resource_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "repository": {
+            "type": "string",
+            "pattern": "^Konam-Automation-Platform/[A-Za-z0-9._-]+$",
+            "description": "Resolved against trusted allowlist server-side."
+          },
+          "project": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "task_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "execution_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "worker_run_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "requested_ttl_seconds": {
+            "type": "integer",
+            "minimum": 30,
+            "maximum": 900
+          }
+        }
+      },
+      "LeaseProof": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "resource_key",
+          "fencing_token"
+        ],
+        "properties": {
+          "resource_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "fencing_token": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "RenewLeaseRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "resource_key",
+          "fencing_token",
+          "extension_seconds"
+        ],
+        "properties": {
+          "resource_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "fencing_token": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "extension_seconds": {
+            "type": "integer",
+            "minimum": 30,
+            "maximum": 900
+          }
+        }
+      },
+      "ReconcileRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "resource_key",
+          "fencing_token",
+          "decision",
+          "evidence_references"
+        ],
+        "properties": {
+          "resource_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "fencing_token": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "SAFE_TO_RELEASE",
+              "KEEP_QUARANTINED"
+            ]
+          },
+          "evidence_references": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1024
+            },
+            "description": "Opaque references resolved by server; caller assertions are not evidence."
+          }
+        }
+      },
+      "Lease": {
+        "type": "object",
+        "required": [
+          "lease_id",
+          "resource_key",
+          "lease_status",
+          "fencing_token",
+          "acquired_at",
+          "expires_at"
+        ],
+        "properties": {
+          "lease_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "resource_key": {
+            "type": "string"
+          },
+          "lease_status": {
+            "type": "string",
+            "enum": [
+              "CLAIMED",
+              "RENEWED",
+              "RELEASED",
+              "EXPIRED",
+              "RECONCILIATION_REQUIRED",
+              "REVOKED",
+              "QUARANTINED"
+            ]
+          },
+          "fencing_token": {
+            "type": "integer"
+          },
+          "acquired_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ResourceGuard": {
+        "type": "object",
+        "required": [
+          "resource_key",
+          "guard_state",
+          "fencing_counter"
+        ],
+        "properties": {
+          "resource_key": {
+            "type": "string"
+          },
+          "guard_state": {
+            "type": "string",
+            "enum": [
+              "FREE",
+              "HELD",
+              "RECONCILIATION_REQUIRED",
+              "QUARANTINED"
+            ]
+          },
+          "fencing_counter": {
+            "type": "integer"
+          },
+          "current_lease_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "dispatching_operation_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "OperationRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "lease_id",
+          "resource_key",
+          "fencing_token",
+          "provider",
+          "operation_type",
+          "target_reference",
+          "payload"
+        ],
+        "properties": {
+          "lease_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "resource_key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "fencing_token": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "github",
+              "render",
+              "supabase"
+            ]
+          },
+          "operation_type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "target_reference": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "payload": {
+            "type": "object",
+            "maxProperties": 128
+          },
+          "approval_reference": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 256,
+            "description": "Lookup hint only; server resolves current applicable approval."
+          }
+        }
+      },
+      "Operation": {
+        "type": "object",
+        "required": [
+          "operation_id",
+          "resource_key",
+          "operation_status",
+          "created_at"
+        ],
+        "properties": {
+          "operation_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "resource_key": {
+            "type": "string"
+          },
+          "operation_status": {
+            "type": "string",
+            "enum": [
+              "QUEUED",
+              "DISPATCHING",
+              "SUCCEEDED",
+              "FAILED",
+              "UNKNOWN",
+              "CANCELLED"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "provider_request_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "safe_evidence_reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "message",
+          "correlation_id"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 512
+          },
+          "correlation_id": {
+            "type": "string",
+            "maxLength": 128
+          }
+        }
+      }
+    }
+  }
+}
