@@ -162,3 +162,10 @@ No implementation or provider provisioning should begin until:
 ## 9. Adversarial revision 0.6 — normative corrections
 
 The detailed normative contract is in [DESIGN_CORRECTIONS.md](DESIGN_CORRECTIONS.md), which controls wherever this document conflicts. It specifies no general exactly-once external-effect guarantee; claim expiry never authorises replay/successor/release; immutable claim/attempt/generation and durable send-intent; UNKNOWN quarantine; one canonical idempotency ledger reserved before resource locking; bidirectional deferred guard/lease and operation/pointer parity; guarded transition matrix; trusted identity; independent evidence/approval; canonical resource keys; precise DB-clock expiry; permanent counter history; and payload/evidence controls. These are requirements only. The existing SQL sketch does not implement them and has not been executed or tested.
+
+
+## 10. Superseding lock order and stale-sender recovery clarification
+
+The earlier guard-first ordering in this draft is superseded by revision 0.6. The normative global order is: idempotency reservation first; resource guard rows in sorted canonical-key order; lease rows; operation/dispatch-attempt rows; then event/result inserts. Every mutation function must follow this order. The idempotency winner/loser protocol is defined in DESIGN_CORRECTIONS.md.
+
+A stopped heartbeat or presumed-dead dispatcher is not proof that an already-submitted provider request cannot arrive. Quarantine release requires a controlled sender/egress barrier, revocation/termination where possible, drained or accounted-for in-flight requests, and authoritative provider outcome evidence. If these cannot be established, quarantine remains indefinitely. No database claim check alone can fence an external provider.
