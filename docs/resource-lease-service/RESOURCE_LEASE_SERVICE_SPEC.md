@@ -74,3 +74,8 @@ Proposed only: 300-second TTL, 60-second heartbeat, 900-second renewal cap, 256 
 Before implementation: independent SQL/API/security review and owner provider/cost decision. Before prototype: separate approval for isolated resources; synthetic data; no provider write credentials; global stop stays active. Before activation: full platform readiness and explicit owner authorisation.
 
 This document authorises no database creation/migration, implementation, provider credentials, paid service, workflow execution, deployment, release or production use.
+
+
+## Adversarial design correction — revision 0.6
+
+The normative safety contract is [DESIGN_CORRECTIONS.md](DESIGN_CORRECTIONS.md) and controls wherever earlier wording is less precise. The service does not promise general exactly-once external effects. Claim expiry cannot authorise retry, release or successor dispatch; ambiguous send outcomes remain UNKNOWN/quarantined until trusted provider reconciliation. Dispatch claims bind unique claim/attempt IDs and monotonic per-resource generation to the exact operation/resource/lease/token; durable send-intent precedes network I/O. One canonical idempotency ledger reserves principal/endpoint/key before resource locks. Deferred commit-time checks enforce both directions of guard/lease and unresolved-operation/pointer parity. Trusted identity, independent reconciliation evidence/approval, canonical resource identity, precise expiry, persistent fencing history and bounded/redacted evidence are mandatory. Existing SQL is a structural sketch only and must not be applied. AR-01 through AR-14 remain design-specified but unimplemented and untested.
