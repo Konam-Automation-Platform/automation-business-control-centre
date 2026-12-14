@@ -48,3 +48,9 @@
 - No PostgreSQL parser/execution, concurrency, provider mock, role, identity, reconciliation, workflow or deployment test was performed.
 
 These are documentation consistency checks only; they do not close the adversarial findings or establish runtime safety.
+
+
+## Additional correction (revision 0.7)
+- Added sender/egress barrier requirements for delayed requests and explicitly retained indefinite quarantine where sender termination, in-flight request drainage or provider outcome cannot be proven.
+- Superseded legacy guard-first lock order with idempotency reservation → sorted guards → lease → operation/attempt → event/result.
+- Added A-034 and A-035. Both remain NOT RUN.
