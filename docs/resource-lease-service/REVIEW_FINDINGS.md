@@ -49,3 +49,10 @@ OpenAPI YAML parsed; local refs resolved; ten operation IDs unique; all state-ch
 ## Adversarial review update — revision 0.5
 
 A deeper static adversarial review is recorded in [ADVERSARIAL_REVIEW.md](ADVERSARIAL_REVIEW.md). It identifies 10 critical/high design blockers and 4 medium findings. Highest priority: external side-effect fencing and stale dispatcher behavior; concurrent idempotency winner/replay protocol; deferred unresolved-operation/guard-pointer parity; dispatch-claim constraints; database-enforced state transitions; and guard/lease state parity. These are not runtime findings because no database or service exists. The design must address AR-01 through AR-10 before implementation is proposed.
+
+
+## Adversarial correction status — revision 0.6
+
+[DESIGN_CORRECTIONS.md](DESIGN_CORRECTIONS.md) specifies the normative contracts for AR-01 through AR-14: provider side-effect ambiguity/no general exactly-once claim; canonical concurrent idempotency; bidirectional deferred pointer parity; claim-state consistency; guarded transition matrix; guard/lease parity; event provenance; independent reconciliation; trusted identity; canonical resource keys; precise expiry; permanent fencing history; and data minimisation.
+
+**Disposition:** all 14 findings are DESIGN-SPECIFIED, NOT IMPLEMENTED, NOT TESTED. The current SQL remains non-deployable and must not be applied. Next gate is independent design review, then separately approved isolated implementation and tests. No finding is marked technically closed.
