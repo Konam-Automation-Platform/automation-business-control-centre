@@ -34,6 +34,6 @@
 ## Adversarial review checks (revision 0.5)
 - Added `ADVERSARIAL_REVIEW.md`, linked from the service README.
 - Static review identified 10 critical/high design blockers and 4 medium findings. These are design-level findings, not runtime test failures.
-- Added 12 adversarial acceptance scenarios to the test plan; all remain NOT RUN.
+- Added 12 adversarial acceptance scenarios to the test plan; the test plan explicitly states that none of these scenarios has been executed.
 - No SQL was parsed/executed by PostgreSQL, no workflow was triggered, and no infrastructure or credentials were created.
 
