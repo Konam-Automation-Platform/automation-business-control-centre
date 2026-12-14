@@ -20,6 +20,7 @@ Status labels describe the planning position; proposed choices are not implement
 | ADR-014 | GitHub Issues is the primary development backlog and handover system. | Accepted planning decision |
 | ADR-015 | Validate PNG and international markets through staged research and experiments. | Accepted planning decision |
 | ADR-016 | Adopt an AI-first, workflow-second problem-solving architecture coordinated by the Konam Capability Router. | Accepted strategic direction |
+| ADR-017 | Use transactional resource-lease coordination for protected concurrent mutations, with provider operations mediated through restricted adapters. | Proposed; not implementation-approved |
 
 ### ADR-016 — AI-first, workflow-second problem-solving
 
@@ -40,3 +41,12 @@ The Konam Capability Router should progressively assess: (a) can AI safely solve
 - Proposed technologies remain candidates until their validation issues are complete.
 - Material changes require a recorded decision and owner approval.
 - No ADR authorises paid subscriptions, production deployment, production migrations or out-of-scope implementation.
+
+
+### ADR-017 — Resource lease coordination (proposed)
+
+**Recommendation:** Use PostgreSQL transactional guard rows, leases, monotonic fencing counters, scoped idempotency, a durable provider-operation outbox and reconciliation for uncertain external outcomes. Activepieces Tables remain audit/visibility mirrors only. Provider credentials are held only by restricted adapters; direct worker write paths invalidate the safety model.
+
+**Safety constraints:** Expiry is not automatic takeover. An uncertain provider result blocks successors until independently reconciled. The schema alone is insufficient: reviewed transaction functions, deferred guard/operation consistency enforcement, least-privilege roles and provider-specific failure tests are mandatory.
+
+**Status:** Proposed design only. No database/provider selected, no migration or service implementation authorised, and no production use approved. See [Resource Lease Service](resource-lease-service/README.md). Separate owner approval is required for infrastructure and implementation.

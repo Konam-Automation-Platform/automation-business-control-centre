@@ -52,6 +52,7 @@ Owns platform-level business and governance functions:
 - Agent identities, permission grants and approval requests.
 - Credential references and access mediation.
 - Usage, audit and execution metadata.
+- Proposed resource lease coordination for exclusive ownership, fencing and uncertain-operation recovery. See [Resource Lease Service](resource-lease-service/RESOURCE_LEASE_SERVICE_SPEC.md); design only, not implementation or provider selection.
 - API contracts and integration governance.
 
 The control plane is the authoritative source for customer/product state. It delegates workflow execution rather than embedding engine-specific runtime assumptions throughout product logic.
@@ -135,6 +136,10 @@ The exact split between central control plane and customer-hosted components rem
 8. **Events/webhooks:** authenticated, idempotent and tenant-routed event delivery.
 
 Detailed contracts are assigned to P1-009 through P1-016 and related data/security issues. Their existing acceptance criteria and scope remain controlling; ADR-016 is a design principle, not an additional implementation authorisation.
+
+### 6.1 Resource lease coordination (proposed)
+
+Concurrent workers must not rely on Activepieces Tables or workflow-level checks as an exclusive lock. The proposed Resource Lease Service uses transactional PostgreSQL guard/lease records, monotonic fencing tokens, a durable provider-operation outbox and reconciliation for uncertain outcomes. Provider credentials remain inside restricted adapters. Expiry never authorises automatic takeover. This is not implemented or approved for infrastructure creation; see the [specification](resource-lease-service/RESOURCE_LEASE_SERVICE_SPEC.md), [threat model](resource-lease-service/THREAT_MODEL.md) and [acceptance plan](resource-lease-service/TEST_PLAN.md).
 
 ## 7. Reliability and observability
 The design must include correlation IDs across API, agent, workflow and integration activity; structured logs; execution state; retry/timeout policies; dead-letter or equivalent failure handling; alerting; safe replay; and tenant-scoped operational views. P1-012 and P1-023 define the detailed specifications.
