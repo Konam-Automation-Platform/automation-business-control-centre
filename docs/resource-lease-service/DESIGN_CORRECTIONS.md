@@ -96,3 +96,18 @@ Use per-operation allowlisted payload schemas and bounded depth/strings/arrays. 
 Before implementation: replace the structural SQL sketch with a separately reviewed schema/functions/roles design; produce provider capability profiles; specify global lock order including idempotency; design deferred invariants and negative cases; prove transition/privilege matrix and identity propagation; define evidence provenance and independent reconciliation; then pass isolated PostgreSQL, concurrency, failure-injection, provider-mock and bypass/security tests. Obtain separate owner approval for provider, cost, implementation, credentials and activation.
 
 AR-01 through AR-14 are **DESIGN-SPECIFIED, NOT IMPLEMENTED, NOT TESTED**. No SQL/runtime implementation, provider provisioning, workflow execution, deployment, merge or autonomous activation is authorised. The global autonomous execution stop remains ACTIVE.
+
+## 11. Additional stale-sender barrier and lock-order clarification
+
+A database claim check immediately before network I/O is not a hard fence. A process can pause after that check, and an already-submitted network request can be delayed. Therefore reconciliation must not release a quarantined resource merely because a dispatcher heartbeat stopped or a process is presumed dead.
+
+Before any successor can be considered, the reconciliation protocol must establish a sender barrier:
+1. Identify every adapter process, execution, credential and network session that could send the attempt.
+2. Terminate or isolate the old adapter execution using an independently controlled execution boundary; revoke its short-lived provider credential/session where the provider supports revocation.
+3. Drain or account for all in-flight network requests at the controlled egress boundary. A local process exit alone does not prove a request already handed to the network cannot arrive.
+4. Query authoritative provider state using operation/request correlation and verify the postcondition or prove non-application.
+5. If the provider cannot prove outcome and the sender/network path cannot prove that no old request can still arrive, keep the resource quarantined indefinitely. Do not create a successor merely because the old worker is unreachable.
+
+Where a provider offers neither adequate idempotency/conditional writes nor authoritative outcome lookup, safe automatic recovery may be impossible. This is an explicit availability limitation, not a reason to weaken the invariant.
+
+**Canonical lock order clarification:** idempotency reservation occurs before any resource guard lock. The normative order is: (1) idempotency ledger key reservation/row, (2) resource guard rows in sorted canonical-key order, (3) lease rows, (4) operation/dispatch-attempt rows, (5) event/result inserts. Every function must follow this order. The earlier guard-first ordering in legacy draft text is superseded. No network I/O or external wait occurs while any DB lock is held.
