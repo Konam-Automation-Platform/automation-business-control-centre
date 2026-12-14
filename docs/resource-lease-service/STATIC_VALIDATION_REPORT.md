@@ -37,3 +37,14 @@
 - Added 12 adversarial acceptance scenarios to the test plan; the test plan explicitly states that none of these scenarios has been executed.
 - No SQL was parsed/executed by PostgreSQL, no workflow was triggered, and no infrastructure or credentials were created.
 
+
+
+## Adversarial design correction checks (revision 0.6)
+
+- Added normative DESIGN_CORRECTIONS.md covering AR-01 through AR-14.
+- Updated specification, transaction/privilege design, README, review findings and test plan to point to the normative contract.
+- Expanded adversarial plan through A-033. All A-series scenarios remain explicitly NOT RUN.
+- Existing migration remains a structural sketch and is explicitly non-deployable; no executable SQL fix is claimed.
+- No PostgreSQL parser/execution, concurrency, provider mock, role, identity, reconciliation, workflow or deployment test was performed.
+
+These are documentation consistency checks only; they do not close the adversarial findings or establish runtime safety.
