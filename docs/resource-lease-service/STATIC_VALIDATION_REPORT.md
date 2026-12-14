@@ -17,6 +17,12 @@
 - Concurrency, deadlock, failure-injection, provider-adapter or penetration tests.
 - Workflow runs, deployment, infrastructure creation or production data changes.
 
+## Additional design-document checks (revision 0.4)
+- Transaction and privilege design exists and is linked from the service README.
+- Static assertions passed for atomic transition/event/idempotency requirements, UNKNOWN-operation quarantine, monotonic fencing, no automatic takeover, runtime role separation, no direct runtime table DML, emergency-stop/approval enforcement, and explicit acceptance gates.
+- Branch comparison reports 6 commits ahead of `main`, 0 behind; PR #51 remains open, draft, and mergeable.
+- These checks validate documentation content and repository linkage only; they do not prove SQL behaviour, PostgreSQL grants, runtime identity, or external provider safety.
+
 ## Required before implementation
 1. Execute the migration against the supported PostgreSQL version in an isolated disposable database.
 2. Review non-login ownership and least-privilege API/dispatcher/reconciler/provider/auditor roles.
