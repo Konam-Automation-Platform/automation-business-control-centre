@@ -157,3 +157,8 @@ No implementation or provider provisioning should begin until:
 - backup/restore, revocation, and audit integrity tests pass.
 
 **Current result:** design specification only. No database or migration has been executed. No provider credentials, runtime services, or automation have been enabled.
+
+
+## 9. Adversarial revision 0.6 — normative corrections
+
+The detailed normative contract is in [DESIGN_CORRECTIONS.md](DESIGN_CORRECTIONS.md), which controls wherever this document conflicts. It specifies no general exactly-once external-effect guarantee; claim expiry never authorises replay/successor/release; immutable claim/attempt/generation and durable send-intent; UNKNOWN quarantine; one canonical idempotency ledger reserved before resource locking; bidirectional deferred guard/lease and operation/pointer parity; guarded transition matrix; trusted identity; independent evidence/approval; canonical resource keys; precise DB-clock expiry; permanent counter history; and payload/evidence controls. These are requirements only. The existing SQL sketch does not implement them and has not been executed or tested.
