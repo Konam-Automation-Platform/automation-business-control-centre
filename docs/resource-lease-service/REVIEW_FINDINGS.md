@@ -44,3 +44,8 @@ All provider credentials must remain inside controlled adapters. Ordinary agents
 ## Validation boundary
 
 OpenAPI YAML parsed; local refs resolved; ten operation IDs unique; all state-changing POSTs include Idempotency-Key; renewal schema passed representative valid/missing/extra-property checks. Not a full OpenAPI conformance test. SQL received structural assertions only; it has not been parsed by PostgreSQL, applied or tested with roles/transactions/concurrency. No runtime, load, security or provider test was performed.
+
+
+## Adversarial review update — revision 0.5
+
+A deeper static adversarial review is recorded in [ADVERSARIAL_REVIEW.md](ADVERSARIAL_REVIEW.md). It identifies 10 critical/high design blockers and 4 medium findings. Highest priority: external side-effect fencing and stale dispatcher behavior; concurrent idempotency winner/replay protocol; deferred unresolved-operation/guard-pointer parity; dispatch-claim constraints; database-enforced state transitions; and guard/lease state parity. These are not runtime findings because no database or service exists. The design must address AR-01 through AR-10 before implementation is proposed.
