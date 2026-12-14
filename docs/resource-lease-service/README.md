@@ -9,6 +9,7 @@ A control-plane coordination service for exclusive ownership of protected resour
 - [Verification and acceptance plan](TEST_PLAN.md)
 - [Static validation report](STATIC_VALIDATION_REPORT.md)
 - [PostgreSQL provider evaluation](PROVIDER_EVALUATION.md)
+- [Transaction and privilege design](TRANSACTION_AND_PRIVILEGE_DESIGN.md)
 - [OpenAPI 3.1 draft](../../schemas/resource-lease/v1/lease-api.openapi.yaml)
 - [Proposed PostgreSQL schema](../../database/resource-lease/migrations/0001_initial_schema.sql)
 
