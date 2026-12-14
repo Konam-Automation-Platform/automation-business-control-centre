@@ -80,3 +80,32 @@ All mandatory tests pass; no security-critical failure waived; reproducible 20-w
 | A-012 | Noncanonical alias maps to same provider resource | Rejected or resolved to one canonical resource key before locking. |
 
 These scenarios supplement, not replace, the original acceptance matrix. No test in this section has been executed.
+
+
+## Revision 0.6 — expanded adversarial verification (ALL NOT RUN)
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| A-013 | Same key/fingerprint concurrently against different resources | One ledger winner; loser replays exact response; second resource untouched. |
+| A-014 | Same key/different fingerprint races with winner | Deterministic conflict; no second mutation/provider call. |
+| A-015 | Winner rolls back after reservation before commit | Reservation and related writes roll back. |
+| A-016 | Duplicate arrives while winner is RESERVED | Bounded in-progress/re-read; never starts second mutation. |
+| A-017 | DISPATCHING row lacks claim/attempt/generation | Commit rejected. |
+| A-018 | QUEUED or terminal row has active claim/send-intent | Commit rejected. |
+| A-019 | Claim or attempt ID reused | Unique constraint/function rejects. |
+| A-020 | Expired claim then old dispatcher resumes | No second send; ambiguous prior send stays UNKNOWN/quarantined. |
+| A-021 | Pause after final adapter check; provider receives request | No exactly-once claim; reconcile or remain UNKNOWN. |
+| A-022 | Provider lacks idempotency and authoritative lookup | No automatic retry; quarantine accepted. |
+| A-023 | HELD guard references RELEASED/EXPIRED lease | Deferred commit check rejects. |
+| A-024 | FREE guard coexists with nonterminal lease | Deferred commit check rejects. |
+| A-025 | Unresolved operation lacks pointer or pointer targets terminal op | Deferred bidirectional commit check rejects. |
+| A-026 | Runtime role attempts direct protected-table DML | Permission denied. |
+| A-027 | Forbidden reverse/skip transition through function | Rejected; no state/event mutation. |
+| A-028 | Worker spoofs identity via GUC or caller scope fields | Trusted identity unchanged; spoof rejected. |
+| A-029 | Reconciler self-approves evidence | Denied; independent approver/provenance required. |
+| A-030 | URL alias/case/encoding maps to existing target | Noncanonical input rejected before guard selection. |
+| A-031 | Guard archival and resource recreation | Prior fencing generation retained; no reset. |
+| A-032 | Expiry boundary equals DB time; client clock differs | Database predicate governs; reconciliation only. |
+| A-033 | Deep/oversized/secret-bearing payload or evidence | Rejected/redacted; no secret in events/logs. |
+
+All A-001 through A-033 scenarios remain NOT RUN. Test evidence must record schema/function commit, PostgreSQL version, runtime role, concurrency harness and provider-specific capability profile. Static checks are not a substitute. Testing requires a separately approved isolated environment; global stop remains ACTIVE.
