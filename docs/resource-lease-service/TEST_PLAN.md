@@ -109,3 +109,9 @@ These scenarios supplement, not replace, the original acceptance matrix. No test
 | A-033 | Deep/oversized/secret-bearing payload or evidence | Rejected/redacted; no secret in events/logs. |
 
 All A-001 through A-033 scenarios remain NOT RUN. Test evidence must record schema/function commit, PostgreSQL version, runtime role, concurrency harness and provider-specific capability profile. Static checks are not a substitute. Testing requires a separately approved isolated environment; global stop remains ACTIVE.
+
+
+| A-034 | Old adapter pauses after final validation and a provider request is delayed in the network while reconciliation considers a successor | Sender/egress barrier and provider outcome proof required; otherwise resource remains quarantined indefinitely. |
+| A-035 | API acquires resource guard before idempotency reservation while another request uses canonical order | Static/function review rejects inconsistent lock order; all paths reserve idempotency first, then sorted guards, lease, operation, event. |
+
+A-034 and A-035 are NOT RUN. All A-001 through A-035 remain NOT RUN.
