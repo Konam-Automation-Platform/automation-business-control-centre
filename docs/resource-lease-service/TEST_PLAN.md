@@ -60,3 +60,23 @@ Unit/state/schema/fingerprint; DB concurrency/locking/rollback/isolation; API au
 ## Exit criteria
 
 All mandatory tests pass; no security-critical failure waived; reproducible 20-way same-resource test; independent SQL/isolation/lock-order review; provider failure simulation; complete bypass inventory. Record commit, schema version, tool versions, timestamps, results and redacted logs. Test completion is not production approval or permission to lift the global stop.
+
+
+## Additional adversarial scenarios — NOT RUN
+
+| ID | Scenario | Expected result |
+|---|---|---|
+| A-001 | Same idempotency key/fingerprint concurrently against two resource guards | One canonical reservation; loser replays exact durable result; no second side effect. |
+| A-002 | Same key with different fingerprint under concurrency | Conflict; no second mutation. |
+| A-003 | Dispatcher resumes after claim expiry/reconciliation | Old claim cannot authorise a new send; resource remains blocked until authoritative reconciliation. |
+| A-004 | Process pauses after final adapter validation before provider send | No exactly-once claim; ambiguous outcome remains UNKNOWN/quarantined. |
+| A-005 | Unresolved operation missing guard pointer | Deferred invariant rejects transaction. |
+| A-006 | Guard points to terminal or mismatched operation | Deferred invariant rejects transaction. |
+| A-007 | Forbidden lease/guard/operation transition | Runtime role/function rejects transition and writes no event. |
+| A-008 | HELD guard references RELEASED/EXPIRED lease | Commit rejected. |
+| A-009 | Runtime attempts guard deletion/counter reset | Permission denied; counter history preserved. |
+| A-010 | Caller spoofs identity through custom DB session variable | Rejected; principal comes only from trusted service identity. |
+| A-011 | Reconciler submits forged/self-approved evidence | Rejected; independent evidence/approval required. |
+| A-012 | Noncanonical alias maps to same provider resource | Rejected or resolved to one canonical resource key before locking. |
+
+These scenarios supplement, not replace, the original acceptance matrix. No test in this section has been executed.
