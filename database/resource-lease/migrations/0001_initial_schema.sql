@@ -1,3 +1,16 @@
+-- DESIGN REVIEW WARNING — NON-DEPLOYABLE STRUCTURAL SKETCH (revision 0.6).
+-- DO NOT APPLY. This file does not implement the normative controls in
+-- docs/resource-lease-service/DESIGN_CORRECTIONS.md. It is retained only as
+-- an initial schema discussion artifact. In particular it lacks:
+-- * canonical idempotency reservation and winner/loser replay protocol;
+-- * durable dispatch claim/attempt/generation and send-intent history;
+-- * safe external side-effect and reconciliation protocol;
+-- * deferred bidirectional guard/lease and operation/pointer parity;
+-- * guarded state-transition functions and runtime roles/grants;
+-- * trusted identity propagation, event provenance and independent reconciliation;
+-- * canonical resource identity and persistent anti-reset generation registry.
+-- No exactly-once external side-effect guarantee is possible from this DDL.
+-- A replacement schema/functions/roles design and independent review are required.
 -- PROPOSED ONLY — DO NOT APPLY. Requires PostgreSQL execution and independent review.
 -- No runtime grants, API functions or provider access are defined in this migration.
 BEGIN;
