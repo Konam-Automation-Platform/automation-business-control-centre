@@ -24,7 +24,7 @@ This register tracks governance adoption across the project repositories include
 | [KAP Portal](https://github.com/Konam-Automation-Platform/konam-automation-platform-portal) | Merged — [PR #1](https://github.com/Konam-Automation-Platform/konam-automation-platform-portal/pull/1) | Unassigned | Unassigned | Project governance and inherited policies adopted. |
 | [PNG Materials Marketplace](https://github.com/Konam-Automation-Platform/png-materials-marketplace) | Merged — [PR #32](https://github.com/Konam-Automation-Platform/png-materials-marketplace/pull/32) | Unassigned | Unassigned | Project remains paused/on hold; governance adoption does not reactivate it. |
 | [KonamCAD](https://github.com/Konam-Automation-Platform/konamcad) | Merged — [PR #14](https://github.com/Konam-Automation-Platform/konamcad/pull/14) | Unassigned | **BRANCH_AND_PR** | Specifically approved for KonamCAD only. No self-merge, release or deployment authority. |
-| [PNG Public Services Assistant](https://github.com/Konam-Automation-Platform/png-public-services-assistant) | Pending — [PR #104](https://github.com/Konam-Automation-Platform/png-public-services-assistant/pull/104) | Unassigned | Unassigned | Populated project; governance PR is undergoing CI validation. Existing v1.1 delivery and approval boundaries preserved. |
+| [PNG Public Services Assistant](https://github.com/Konam-Automation-Platform/png-public-services-assistant) | Merged — [PR #104](https://github.com/Konam-Automation-Platform/png-public-services-assistant/pull/104) | Unassigned | Unassigned | Existing v1.1 delivery, evidence, privacy, provider and production approval boundaries preserved. |
 
 ## 3. Repository inventory notes
 
