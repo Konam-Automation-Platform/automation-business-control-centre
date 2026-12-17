@@ -23,7 +23,7 @@ This register tracks governance adoption across the project repositories include
 | [Konam RAG Engine](https://github.com/Konam-Automation-Platform/konam-rag-engine) | Merged — [PR #1](https://github.com/Konam-Automation-Platform/konam-rag-engine/pull/1) | Unassigned | Unassigned | Project governance and inherited policies adopted. |
 | [KAP Portal](https://github.com/Konam-Automation-Platform/konam-automation-platform-portal) | Merged — [PR #1](https://github.com/Konam-Automation-Platform/konam-automation-platform-portal/pull/1) | Unassigned | Unassigned | Project governance and inherited policies adopted. |
 | [PNG Materials Marketplace](https://github.com/Konam-Automation-Platform/png-materials-marketplace) | Merged — [PR #32](https://github.com/Konam-Automation-Platform/png-materials-marketplace/pull/32) | Unassigned | Unassigned | Project remains paused/on hold; governance adoption does not reactivate it. |
-| [KonamCAD](https://github.com/Konam-Automation-Platform/konamcad) | Pending — [PR #14](https://github.com/Konam-Automation-Platform/konamcad/pull/14) | Unassigned | **BRANCH_AND_PR** | Specifically approved for KonamCAD only. No self-merge, release or deployment authority. |
+| [KonamCAD](https://github.com/Konam-Automation-Platform/konamcad) | Merged — [PR #14](https://github.com/Konam-Automation-Platform/konamcad/pull/14) | Unassigned | **BRANCH_AND_PR** | Specifically approved for KonamCAD only. No self-merge, release or deployment authority. |
 
 ## 3. Authority and permission rules
 
