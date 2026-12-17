@@ -12,7 +12,7 @@ This register tracks governance adoption across the project repositories include
 ## 2. Adoption register
 
 | Project / repository | Governance documentation | Policy inheritance CI | Project owner | Standing agent permission | Notes |
-|---|---|---|---|---|
+|---|---|---|---|---|---|
 | [Konam Directory](https://github.com/Konam-Automation-Platform/konam-directory) | Merged — [PR #16](https://github.com/Konam-Automation-Platform/konam-directory/pull/16) | Enabled — PR #17 check passed | Unassigned | Unassigned | Directory, moderation and Browse/Search dependencies documented. |
 | [Konam Browse](https://github.com/Konam-Automation-Platform/Konam-Browse) | Merged — [PR #2](https://github.com/Konam-Automation-Platform/Konam-Browse/pull/2) | Enabled — PR #3 check passed | Unassigned | Unassigned | Tor privacy protections; optional, user-controlled AI. |
 | [Konam Search](https://github.com/Konam-Automation-Platform/konam-search) | Merged — [PR #4](https://github.com/Konam-Automation-Platform/konam-search/pull/4) | Enabled — PR #5 check passed | Unassigned | Unassigned | Search and crawling boundaries documented. |
