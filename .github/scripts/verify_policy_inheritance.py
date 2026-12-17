@@ -48,8 +48,9 @@ def catalog_map(catalog_path: Path, root: Path, expected_catalog_id: str):
             raise ValueError(f"Missing or duplicate policy ID in {catalog_path}: {policy_id}")
         path = root / entry.get("authoritative_path", "")
         doc_id, doc_version = document_metadata(path)
-        if doc_id and doc_id != policy_id:
-            raise ValueError(f"{policy_id}: document declares ID {doc_id} at {path}")
+        expected_doc_id = entry.get("document_metadata_id", policy_id)
+        if doc_id and doc_id != expected_doc_id:
+            raise ValueError(f"{policy_id}: document declares ID {doc_id}; catalog expects {expected_doc_id} at {path}")
         if doc_version and doc_version != str(entry.get("version")):
             raise ValueError(f"{policy_id}: catalog version {entry.get('version')} != document version {doc_version}")
         if entry.get("required_for_projects") and entry.get("status") not in ACTIVE_STATUSES:
