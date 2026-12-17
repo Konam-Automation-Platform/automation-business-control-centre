@@ -23,7 +23,11 @@ KAP inherits the following policies and frameworks, including later effective ve
 | KONAM-GOV-003 | [Delegation and Authority](https://github.com/Konam-Solutions/konam/blob/main/governance/DELEGATION_AND_AUTHORITY.md) | KAP and its agents operate within delegated authority; reserved matters and approval gates remain with the designated authority. |
 | KONAM-STRAT-001 | [Opportunity Creation Framework](https://github.com/Konam-Solutions/konam/blob/main/docs/OPPORTUNITY-CREATION-FRAMEWORK.md) | KAP's automation and AI capabilities support the group's opportunity-creation strategy without overriding structure-specific mandates. |
 
-## 3. KAP implementation requirements
+## 3. Machine-readable policy catalog
+
+The [KAP policy catalog](POLICY_CATALOG.json) exposes the current KAP governance document IDs, versions, statuses and authoritative paths for automated inheritance checks. It complements this human-readable register and must be updated together with authoritative governance documents.
+
+## 4. KAP implementation requirements
 
 KAP must implement the inherited policies through its own operating procedures and technical controls, including:
 
@@ -38,13 +42,13 @@ KAP must implement the inherited policies through its own operating procedures a
 9. **Commercial integrity:** KAP must not make unauthorized commitments, incur unapproved expenditure, promise outcomes it cannot substantiate or misrepresent system capabilities.
 10. **Open and reversible design:** Prefer documented interfaces, portable configurations and reversible changes where practical; record material dependencies and lock-in risks.
 
-## 4. Local extensions and precedence
+## 5. Local extensions and precedence
 
 KAP may adopt stricter controls suited to automation platforms, AI agents, software delivery, infrastructure and connected services. A KAP extension applies locally and does not amend the parent policy.
 
 If a local procedure conflicts with a parent requirement, the parent requirement prevails unless a formally authorized exception is recorded. Applicable law, binding legal instruments and contractual obligations take precedence over internal policy to the extent required.
 
-## 5. Exceptions
+## 6. Exceptions
 
 An exception must record:
 - the parent or local requirement affected;
@@ -57,19 +61,19 @@ An exception must record:
 
 No agent may approve an exception to its own authority boundary. Exceptions to group-level policy require the authority identified by the parent governance framework.
 
-## 6. Change and compliance review
+## 7. Change and compliance review
 
 The KAP governance owner maintains this register. On a material parent policy change, KAP identifies impacted programmes and repositories, assesses the effect, updates local controls and records completion. Reviews should also occur after significant incidents, material architecture changes or changes to legal or contractual obligations.
 
 A repository commit records a change but is not, by itself, evidence of approval where a separate approval is required.
 
-## 7. Related documents
+## 8. Related documents
 
 - [KAP Structure Governance](STRUCTURE_GOVERNANCE.md)
 - [KONAM Policy Register](https://github.com/Konam-Solutions/konam/blob/main/governance/POLICY_REGISTER.md)
 - [KONAM Policy Inheritance Model](https://github.com/Konam-Solutions/konam/blob/main/governance/POLICY_INHERITANCE_MODEL.md)
 
-## 8. Open governance items
+## 9. Open governance items
 
 - Assign and record the named KAP governance owner and policy approver.
 - Map each active KAP programme and repository to an accountable owner and applicable controls.
