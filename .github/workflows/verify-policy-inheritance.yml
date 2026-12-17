@@ -1,0 +1,52 @@
+name: Reusable policy inheritance verification
+
+on:
+  workflow_call:
+    inputs:
+      manifest-path:
+        description: Path to the project's machine-readable policy inheritance manifest.
+        required: false
+        type: string
+        default: governance/policy-inheritance.json
+
+jobs:
+  verify-inheritance:
+    name: Verify inherited KONAM and KAP policies
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the consuming project
+        uses: actions/checkout@v4
+
+      - name: Check out KONAM parent policy source
+        uses: actions/checkout@v4
+        with:
+          repository: Konam-Solutions/konam
+          ref: main
+          path: .policy/konam
+
+      - name: Check out KAP policy source
+        uses: actions/checkout@v4
+        with:
+          repository: Konam-Automation-Platform/automation-business-control-centre
+          ref: main
+          path: .policy/kap
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate policy inheritance
+        env:
+          MANIFEST_PATH: ${{ inputs.manifest-path }}
+          EXPECTED_REPOSITORY: ${{ github.repository }}
+        run: |
+          python .policy/kap/.github/scripts/verify_policy_inheritance.py \
+            --manifest "$MANIFEST_PATH" \
+            --parent-catalog .policy/konam/governance/POLICY_CATALOG.json \
+            --parent-root .policy/konam \
+            --structure-catalog .policy/kap/docs/governance/POLICY_CATALOG.json \
+            --structure-root .policy/kap \
+            --expected-repository "$EXPECTED_REPOSITORY"
