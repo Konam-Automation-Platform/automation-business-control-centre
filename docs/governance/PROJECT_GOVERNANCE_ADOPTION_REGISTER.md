@@ -24,8 +24,13 @@ This register tracks governance adoption across the project repositories include
 | [KAP Portal](https://github.com/Konam-Automation-Platform/konam-automation-platform-portal) | Merged — [PR #1](https://github.com/Konam-Automation-Platform/konam-automation-platform-portal/pull/1) | Unassigned | Unassigned | Project governance and inherited policies adopted. |
 | [PNG Materials Marketplace](https://github.com/Konam-Automation-Platform/png-materials-marketplace) | Merged — [PR #32](https://github.com/Konam-Automation-Platform/png-materials-marketplace/pull/32) | Unassigned | Unassigned | Project remains paused/on hold; governance adoption does not reactivate it. |
 | [KonamCAD](https://github.com/Konam-Automation-Platform/konamcad) | Merged — [PR #14](https://github.com/Konam-Automation-Platform/konamcad/pull/14) | Unassigned | **BRANCH_AND_PR** | Specifically approved for KonamCAD only. No self-merge, release or deployment authority. |
+| [PNG Public Services Assistant](https://github.com/Konam-Automation-Platform/png-public-services-assistant) | Pending — [PR #104](https://github.com/Konam-Automation-Platform/png-public-services-assistant/pull/104) | Unassigned | Unassigned | Populated project; governance PR is undergoing CI validation. Existing v1.1 delivery and approval boundaries preserved. |
 
-## 3. Authority and permission rules
+## 3. Repository inventory notes
+
+The KAP GitHub organization inventory also includes two currently empty repositories: [konamcad-foundation](https://github.com/Konam-Automation-Platform/konamcad-foundation) and [internal-governance](https://github.com/Konam-Automation-Platform/internal-governance). They are not counted as adopted project repositories because they contain no repository files or project governance baseline. Assess them when they are initialized and their purpose is confirmed. The KAP structure governance and adoption register remain maintained in the automation-business-control-centre repository.
+
+## 4. Authority and permission rules
 
 1. Merging governance documentation does not assign an owner or grant an agent permission level.
 2. Unless explicitly recorded as approved, standing agent permission is **Unassigned**. Agents must not infer permission from repository access, CI configuration, previous actions or another project's permission.
@@ -40,7 +45,7 @@ This register tracks governance adoption across the project repositories include
 - **Pending:** the change awaits required validation or adoption and is not yet on the default branch.
 - **Not assessed:** no conclusion is recorded for repositories outside this rollout cohort.
 
-## 5. Maintenance
+## 6. Maintenance
 
 Update this register when a governance PR is merged, an owner or permission is formally assigned, a project is added or retired, or an inherited policy changes materially. Record the source of each authority decision. Do not infer approval from a technical event.
 
