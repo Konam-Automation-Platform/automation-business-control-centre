@@ -98,7 +98,11 @@ The KAP governance owner is responsible for maintaining these documents, keeping
 
 Named role assignments, detailed approval thresholds and any formal organizational delegations remain open until confirmed by the appropriate KONAM authority.
 
-## 10. Related documents
+## 10. Project governance adoption tracking
+
+The [KAP Project Governance Adoption Register](PROJECT_GOVERNANCE_ADOPTION_REGISTER.md) records which project repositories have adopted governance documentation, and explicitly tracks unassigned ownership and agent permissions. It is an operational status register, not a delegation of authority.
+
+## 11. Related documents
 
 - [KAP Inherited Policies](INHERITED_POLICIES.md)
 - [KONAM Group Governance Index](https://github.com/Konam-Solutions/konam/tree/main/governance)
