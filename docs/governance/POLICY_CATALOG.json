@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "catalog_id": "KAP-POLICY-CATALOG",
+  "authority": "Konam Automation Platform",
+  "source_register": "docs/governance/INHERITED_POLICIES.md",
+  "policies": [
+    {
+      "id": "KAP-GOV-001",
+      "title": "KAP Inherited Policies",
+      "version": "1.0",
+      "status": "initial_implementation_baseline",
+      "authoritative_path": "docs/governance/INHERITED_POLICIES.md",
+      "required_for_projects": true
+    },
+    {
+      "id": "KAP-GOV-002",
+      "title": "KAP Structure Governance",
+      "version": "1.0",
+      "status": "initial_implementation_baseline",
+      "authoritative_path": "docs/governance/STRUCTURE_GOVERNANCE.md",
+      "required_for_projects": true
+    }
+  ]
+}
